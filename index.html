@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anime');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Accueil couleur · FDC 53</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Faustina:wght@600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* « 1er » : er en exposant (Marines, 02.12), sans toucher l'interligne de la ligne */
+  sup{font-size:.7em;line-height:0;vertical-align:baseline;position:relative;top:-.45em}
+  /* Prototype de la page d'accueil EN COULEUR, 2 décembre 2026, d'après la page Figma « Maquette couleur · accueil »
+     (cadres 580:115, tuiles vert mousse, et 580:627, tuiles en verre). Copie du prototype gris
+     FDC53_prototype-menu-6-rubriques.html : même structure, mêmes animations ; seules les couleurs, les photos, le hero
+     et les tags des actualités changent. Le choix entre tuiles vert mousse et tuiles en verre n'est pas fait : les deux
+     sont dans la commande du prototype (#mousse, #verre).
+     Jetons : les rôles du wireframe gardent leurs noms et pointent vers le nuancier, comme le mode « Couleur » de la
+     collection Figma « FDC 53 · Wireframe » ; plus d'orange (retiré par Marines le 01.12), texte en vert profond */
+  :root{
+    --creme:#F4EFE3; --blanc:#FFFFFF; --profond:#152B11; --nuit:#2B3326; --mousse:#4D6C48; --tilleul:#CDD99D;
+    --bois:#63493E; --historique:#3A8B3F;
+    --fond-page:var(--creme); --fond-section:var(--tilleul); --fond-sombre:var(--profond); --action:var(--profond);
+    --photo:rgb(99 73 62 / .14);
+    --texte:var(--profond); --texte-2:var(--bois); --texte-inv:var(--creme); --texte-inv-2:var(--tilleul);
+    --filet:var(--bois); --filet-inv:var(--mousse);
+    /* grille validée le 27.11.2026 : 12 colonnes de 84, gouttière 32, marges de 40 ;
+       au-delà de 1440, le contenu se plafonne à 1360 et se centre, en-tête compris */
+    --marge:max(40px, calc((100vw - 1360px) / 2));
+    --gouttiere:32px;
+    /* rayons : 4 pour les petits éléments, 8 pour les cartes, photos et blocs ;
+       jamais sur ce qui touche le bord de l'écran ; les boutons à 4 depuis le 30.11, demandé par Marines */
+    --rayon-petit:4px; --rayon-moyen:8px;
+    /* typographie, mise à jour le 30.11.2026 : Faustina SemiBold pour les titres et les chiffres
+       (20 · 25 · 39 · 49 · 61 · 95), Public Sans pour tout le reste, en deux tailles seulement :
+       16 (corps, titres de liste) et 14 (navigation, boutons, liens, méta, textes secondaires).
+       Plus de 13 ni de 10 : l'œil de Public Sans est plus petit que celui d'Inter */
+    /* mouvement du méga-menu, repris du prototype validé */
+    --ouverture:120ms; --fermeture:180ms; --duree:340ms;
+    --courbe:cubic-bezier(.32,.72,0,1); --courbe-sortie:cubic-bezier(.4,0,.35,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-width:1280px;font:16px/24px "Public Sans",ui-sans-serif,system-ui,sans-serif;color:var(--texte);background:var(--fond-page)}
+  a{color:inherit}
+  ul{list-style:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  /* focus clavier, 3B choisi par Marines le 30.11 : double anneau, blanc de 2 collé à l'élément puis sombre de 2
+     autour ; il se voit sur les fonds clairs comme sur le pied de page sombre, avec une seule règle. Seulement
+     au clavier (Tab), jamais à la souris ni au doigt */
+  :focus-visible{outline:2px solid var(--fond-sombre);outline-offset:2px;box-shadow:0 0 0 2px var(--fond-page)}
+  /* sur les fonds sombres (bandeau d'alerte, pied de page), l'ordre s'inverse, sombre collé et blanc autour :
+     sinon l'anneau blanc se fond dans le bouton clair du pied de page */
+  .alerte :focus-visible,.pied :focus-visible{outline-color:var(--fond-page);box-shadow:0 0 0 2px var(--fond-sombre)}
+  .container{padding-inline:var(--marge)}
+  .serif{font-family:"Faustina",Georgia,serif;font-weight:600}
+
+  .evitement{position:absolute;left:var(--marge);top:8px;z-index:100;padding:8px 16px;background:var(--fond-sombre);
+    color:var(--texte-inv);font-size:14px;line-height:20px;font-weight:500;transform:translateY(-200%)}
+  .evitement:focus{transform:none}
+
+  /* ---------- en-tête : rang de service (40) puis navigation (80) ---------- */
+  /* en-tête fixe (et non plus collé) pour que le rang de service puisse s'effacer sans faire sauter la page ;
+     1C, retenu le 30.11 : au-delà de 40 de défilement, le rang de service se replie en 200 ms */
+  header{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--fond-page);transition:box-shadow 200ms linear}
+  header.compact{box-shadow:0 4px 12px rgb(21 43 17 / .08)}
+  main{padding-top:120px}
+  /* ramené de 56 à 40 le 27.11 : Dates de chasse y est d'abord un bouton de 40 sur toute la hauteur, puis un simple lien le même jour ;
+     le filet passe en ombre intérieure pour que le bouton le recouvre au lieu de déborder dessus */
+  .rang1{height:40px;box-shadow:inset 0 -1px 0 var(--filet);overflow:hidden;transition:height 200ms var(--courbe)}
+  header.compact .rang1{height:0}
+  /* au clavier, le rang replié se rouvre dès qu'un de ses liens reçoit le focus */
+  header.compact .rang1:focus-within{height:40px}
+  /* dans un bloc qui coupe ce qui dépasse, les deux anneaux passent à l'intérieur : sombre au bord, blanc dedans */
+  .services a:focus-visible{outline-offset:-2px;box-shadow:inset 0 0 0 4px var(--fond-page)}
+  .rang1 .container,.rang2 .container{height:100%;display:flex;align-items:center;justify-content:space-between}
+  .astres{display:flex;gap:24px;font-size:14px;line-height:20px}
+  .astre{display:inline-flex;align-items:center;gap:8px}
+  /* soleil et lune toujours en 13, jamais en taille paire */
+  .astre svg{width:13px;height:13px;flex:none}
+  .services{display:flex;align-items:center;gap:32px;position:relative;align-self:stretch}
+  .services a{position:relative;z-index:1;font-size:14px;line-height:20px;font-weight:500;text-decoration:none;
+    transition:color 200ms var(--courbe)}
+  /* survol, demandé le 27.11 : le cartouche de l'ancien bouton revient au survol, sur toute la hauteur du rang,
+     24 de part et d'autre du lien (159 sur Dates de chasse, la largeur de l'ancien bouton), et il glisse d'un lien
+     à l'autre au lieu de s'éteindre et de se rallumer. Il suit aussi le focus clavier ; rien au toucher.
+     Passé en gris clair le 01.12, texte sombre, demandé par Marines : seul Espace adhérent reste en aplat sombre */
+  .survol{position:absolute;top:0;bottom:0;left:0;width:var(--l, 0px);transform:translateX(var(--x, 0px));
+    background:var(--fond-section);opacity:0;pointer-events:none;
+    transition:transform 320ms var(--courbe), width 320ms var(--courbe), opacity 160ms linear}
+  .services.actif .survol{opacity:1}
+  /* Espace adhérent, demandé par Marines le 01.12 : un encadré de couleur, sombre en wireframe, sur toute la hauteur
+     du rang (le bouton d'en-tête de 40), 24 de part et d'autre du libellé comme le cartouche de survol. Le libellé
+     reste calé sur le bord de la grille, l'encadré déborde de 24 dans la marge. À angle droit : il touche le haut de
+     l'écran. Collé au cartouche gris de Dates de chasse au survol, sans blanc entre eux (01.12). Le cartouche des autres
+     liens ne s'y pose pas. Au survol, demandé par Marines le 01.12 à la place du changement de couleur : un picto de
+     compte apparaît à gauche et le libellé glisse de 14 pour lui faire place ; l'encadré ne change pas de taille, il est
+     calculé pour la position au survol (24, picto 20, 8, libellé, 24), le libellé centré au repos (38 de part et d'autre).
+     Picto sans flèche (règle du §1) : une silhouette, tête et épaules, dans le dessin plein de la loupe */
+  .services a.adherent{align-self:stretch;display:inline-flex;align-items:center;margin:0 0 0 -8px;padding:0 38px;
+    background:var(--action);color:var(--texte-inv);isolation:isolate;overflow:hidden;transition:background-color 240ms linear}
+  .adherent .picto-compte{position:absolute;left:24px;top:50%;width:20px;height:20px;margin-top:-10px;opacity:0;transform:translateX(-6px);
+    transition:opacity 160ms linear,transform 240ms var(--courbe-sortie)}
+  .adherent .adh-lib{display:block;transition:transform 240ms var(--courbe-sortie)}
+  .services a.adherent:focus-visible .picto-compte{opacity:1;transform:none;transition:opacity 200ms linear 60ms,transform 320ms var(--courbe)}
+  .services a.adherent:focus-visible .adh-lib{transform:translateX(14px);transition:transform 320ms var(--courbe)}
+  @media (hover:hover){
+    .services a.adherent:hover .picto-compte{opacity:1;transform:none;transition:opacity 200ms linear 60ms,transform 320ms var(--courbe)}
+    .services a.adherent:hover .adh-lib{transform:translateX(14px);transition:transform 320ms var(--courbe)}
+  }
+  .services a.adherent:active{background:var(--mousse);transition:none}
+  /* son anneau de focus : blanc, à l'intérieur, par-dessus le balayage */
+  .services a.adherent:focus-visible{outline:2px solid var(--fond-page);outline-offset:-4px;box-shadow:none}
+  @media (prefers-reduced-motion: reduce){ .survol,.services a,.adherent .picto-compte,.adherent .adh-lib{transition:none !important} }
+  .rech{display:inline-flex;align-items:center;gap:8px}
+  .rech svg{width:20px;height:20px;flex:none}
+  /* Dates de chasse sans cartouche depuis le 27.11, demandé par Marines : un lien comme les autres, survol à dessiner */
+
+  .rang2{height:80px;border-bottom:1px solid var(--filet);position:relative;z-index:2;background:var(--fond-page)}
+  .logo{display:block;color:var(--texte);flex:none}
+  .logo svg{display:block;width:219px;height:56px}
+  /* six rubriques alignées à droite ; leurs 12 de marge intérieure font les 24 d'écart (resserré à 16 le 26.11, rouvert à 24 le 27.11) ;
+     la marge négative cale le dernier chevron sur le bord du contenu */
+  nav.rubriques{display:flex;margin-right:-12px}
+  .rub{position:relative;display:inline-flex;align-items:center;gap:8px;padding:10px 12px;
+    font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
+  .rub::before{content:"";position:absolute;inset:0;background:var(--fond-section);border-radius:var(--rayon-petit);opacity:0;transition:opacity 160ms linear}
+  .rub span,.rub svg{position:relative}
+  .rub svg{width:10px;height:10px;color:var(--texte-2);transition:transform var(--duree) var(--courbe)}
+  .rub:hover::before{opacity:.6}
+  .rub[aria-expanded="true"]::before{opacity:1}
+  .rub[aria-expanded="true"] svg{transform:rotate(180deg)}
+
+  /* ---------- méga-menu ---------- */
+  /* panneau flottant, demandé le 27.11 d'après Alan et Qonto : bords calés sur ceux de l'en-tête
+     (logo à gauche, bouton à droite), 16 sous la barre ; il ne touche plus l'écran, d'où le rayon de 8 */
+  .mega{position:absolute;left:var(--marge);right:var(--marge);top:calc(100% + 16px);height:0;max-height:calc(100vh - 152px);overflow:hidden;
+    background:var(--fond-page);border-radius:var(--rayon-moyen);
+    transition:height var(--duree) var(--courbe), box-shadow 240ms var(--courbe)}
+  .mega.ouvert{box-shadow:0 16px 40px rgb(21 43 17 / .16)}
+  /* pont invisible sur les 16 entre la barre et le panneau : le survol ne le referme pas en chemin */
+  .pont{position:absolute;left:var(--marge);right:var(--marge);top:100%;height:16px;display:none}
+  .pont.on{display:block}
+  .mega.en-fermeture{transition:height calc(var(--duree) * 1.05) var(--courbe-sortie), box-shadow 300ms linear}
+  .panneau{position:absolute;inset:0 0 auto 0;padding:48px;opacity:0;pointer-events:none;
+    transform:translate3d(var(--dx,0px),0,0);transition:opacity 180ms var(--courbe), transform var(--duree) var(--courbe)}
+  .panneau.on{opacity:1;transform:none;pointer-events:auto;max-height:calc(100vh - 152px);overflow-y:auto;overscroll-behavior:contain;
+    transition:opacity 280ms var(--courbe) 40ms, transform var(--duree) var(--courbe)}
+  .panneau.sortie{opacity:0;transform:translate3d(var(--dxs,0px),0,0);
+    transition:opacity 180ms var(--courbe-sortie), transform 300ms var(--courbe-sortie)}
+  .panneau.fermeture{opacity:0;transform:translate3d(0,-2px,0);
+    transition:opacity 260ms var(--courbe-sortie), transform 320ms var(--courbe-sortie)}
+  .panneau.entree .grille > *{opacity:0;transform:translateY(10px)}
+  .panneau.entree.on .grille > *{opacity:1;transform:none;transition:opacity 300ms var(--courbe), transform 380ms var(--courbe)}
+  .panneau.entree.on .grille > *:nth-child(2){transition-delay:60ms}
+  .panneau.entree.on .grille > *:nth-child(3){transition-delay:120ms}
+  .panneau.entree.on .grille > *:nth-child(4){transition-delay:180ms}
+  @media (prefers-reduced-motion: reduce){
+    .mega,.panneau,.panneau .grille > *,.rub svg{transition-duration:1ms !important;transition-delay:0ms !important}
+  }
+
+  /* le panneau a sa propre grille de 12 colonnes dans ses 48 de marge (76 à 1440) : chaque groupe de liens occupe 3 colonnes,
+     « À la une » toujours les 3 dernières ; une rubrique à deux groupes laisse les colonnes 7 à 9 vides */
+  .mega .container{padding-inline:0}
+  .grille{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gouttiere)}
+  .colonne{grid-column:span 3}
+  .une{grid-column:10 / span 3}
+  .groupe + .groupe{margin-top:24px}
+  .tete{font-size:14px;line-height:20px;font-weight:500;color:var(--texte-2);margin-bottom:12px}
+  /* la zone de survol déborde de 12 de chaque côté, dans la gouttière de 32 */
+  .lien,.carte{display:block;padding:12px;margin:0 -12px;text-decoration:none;border-radius:var(--rayon-petit);transition:background 140ms var(--courbe)}
+  .lien:hover,.carte:hover{background:var(--fond-section)}
+  .lien:focus-visible,.carte:focus-visible{outline-offset:-2px;box-shadow:inset 0 0 0 4px var(--fond-page)}
+  .lien strong,.carte strong{display:block;font-size:16px;line-height:24px;font-weight:600}
+  .lien .desc,.carte .desc{display:block;font-size:14px;line-height:21px;color:var(--texte-2)}
+  .carte{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:16px}
+  .carte + .carte{margin-top:12px}
+  .carte .vignette{width:72px;height:72px;background:var(--photo);border-radius:var(--rayon-petit);display:grid;place-items:center;font-size:14px;color:var(--texte-2)}
+  /* photos des articles à la une (Marines, 02.12) : tirées de la photothèque FNC, recadrées en 3:2 à 600 de large ;
+     les trois articles déjà sur l'accueil (ouverture, Décennale, n° 212) gardent la même photo qu'en page */
+  .carte .vignette{position:relative;overflow:hidden}
+  .carte .vignette > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .carte .lire{display:inline-block;margin-top:8px;font-size:14px;line-height:20px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+  /* À la une en grande image, demandé par Marines le 01.12 : la première carte prend toute la largeur de ses 3 colonnes,
+     photo 3:2 au-dessus du texte (292 × 195 à 1440, Rayon/Moyen) ; les suivantes restent en vignette, pour que le
+     panneau ne grandisse pas quand une rubrique a deux articles à la une. Au choix dans la commande du prototype */
+  .une-grande .une .carte:first-of-type{grid-template-columns:minmax(0,1fr);row-gap:16px}
+  .une-grande .une .carte:first-of-type .vignette{width:100%;height:auto;aspect-ratio:3 / 2;border-radius:var(--rayon-moyen)}
+  .une-grande .une .carte + .carte{margin-top:16px}
+  /* deux articles à la une et deux groupes seulement (Chasser en Mayenne) : ils se mettent côte à côte sur les colonnes
+     7 à 12, chacun sur 3, au lieu de s'empiler en laissant 7 à 9 vides ; demandé par Marines le 01.12 */
+  .une.etalee{grid-column:7 / span 6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gouttiere);align-content:start}
+  .une.etalee .tete{grid-column:1 / -1}
+  .une.etalee .carte + .carte,.une-grande .une.etalee .carte + .carte{margin-top:0}
+  .une-grande .une.etalee .carte{grid-template-columns:minmax(0,1fr);row-gap:16px}
+  .une-grande .une.etalee .vignette{width:100%;height:auto;aspect-ratio:3 / 2;border-radius:var(--rayon-moyen)}
+
+  .voile{position:fixed;inset:0;background:rgb(21 43 17 / .2);opacity:0;pointer-events:none;
+    transition:opacity var(--duree) var(--courbe);z-index:40}
+  .voile.on{opacity:1;pointer-events:auto}
+
+  /* ---------- hero : photo plein cadre, hauteur d'écran moins l'en-tête ---------- */
+  .hero{position:relative;height:calc(100vh - 120px);min-height:640px;background:var(--photo);
+    display:flex;flex-direction:column;justify-content:flex-end;gap:48px}
+  .repere{position:absolute;left:var(--marge);top:24px;font-size:14px;line-height:20px;color:var(--texte-2)}
+  .hero h1{font-size:61px;line-height:66px;color:var(--texte)}
+  .acces{--fond:var(--fond-page);display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;align-items:start;
+    height:100%;background:var(--fond);color:var(--texte);text-decoration:none}
+  .acces .picto{display:block;width:40px;height:40px}
+  .acces .k{fill:var(--fond)} .acces .ks{stroke:var(--fond)}
+  .acces .vide{display:block;width:40px;height:40px;border:1px dashed currentColor;border-radius:var(--rayon-petit)}
+  .acces strong{display:block;font-family:"Faustina",Georgia,serif;font-size:20px;line-height:25px;font-weight:600}
+  .acces:focus-visible{outline-offset:-2px;box-shadow:inset 0 0 0 4px var(--fond-page)}
+  .acces .desc{display:block;margin-top:4px;font-size:14px;line-height:21px;color:var(--texte-2)}
+  .groupe-acces{display:flex;flex-direction:column;border-radius:var(--rayon-moyen);overflow:hidden}
+  .groupe-acces li{flex:1}
+
+  /* V3 : titre sur 8 colonnes, accès en liste sur les 4 dernières, chasseurs dans un bloc, agriculteurs à part */
+  .hero[data-variante="v3"] .contenu{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gouttiere);align-items:end}
+  .hero[data-variante="v3"] h1{grid-column:1 / span 8}
+  .hero[data-variante="v3"] .acces-rapides{grid-column:9 / span 4;display:flex;flex-direction:column;gap:16px}
+  .hero[data-variante="v3"] .acces{padding:16px 24px}
+  .hero[data-variante="v3"] .groupe-acces li + li{border-top:1px solid var(--filet)}
+  /* V4 : titre au-dessus, barre d'accès en pied de photo, base commune à la V4 et à la V4 bis */
+  .hero[data-variante^="v4"] .contenu{display:flex;flex-direction:column;gap:48px}
+  .hero[data-variante^="v4"] .acces-rapides{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gouttiere)}
+  .hero[data-variante^="v4"] .chasseurs{grid-column:1 / span 9;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--filet)}
+  .hero[data-variante^="v4"] .agriculteurs{grid-column:10 / span 3}
+  .hero[data-variante^="v4"] .acces{padding:24px}
+  /* V4 : quatre cases séparées, demandé le 27.11 ; chacune sur 3 colonnes, la photo entre elles */
+  .hero[data-variante="v4"] .groupe-acces{border-radius:0;overflow:visible}
+  .hero[data-variante="v4"] .chasseurs{gap:var(--gouttiere);background:none}
+  .hero[data-variante="v4"] .acces{border-radius:var(--rayon-moyen)}
+  /* V4 bis : une seule barre sur les 12 colonnes, chaque accès sur 3 colonnes, titres tous les 348.
+     Le groupe se lit aux filets, au milieu des gouttières : courts entre les chasseurs, pleine hauteur avant les agriculteurs */
+  .hero[data-variante="v4b"] .acces-rapides{background:var(--fond-page);border-radius:var(--rayon-moyen)}
+  .hero[data-variante="v4b"] .groupe-acces{border-radius:0;overflow:visible}
+  .hero[data-variante="v4b"] .chasseurs{gap:var(--gouttiere);background:none}
+  .hero[data-variante="v4b"] .acces{background:none}
+  .hero[data-variante="v4b"] .groupe-acces li{position:relative}
+  .hero[data-variante="v4b"] .chasseurs li + li::before,
+  .hero[data-variante="v4b"] .agriculteurs li::before{content:"";position:absolute;left:calc(var(--gouttiere) / -2);width:1px;background:var(--filet)}
+  .hero[data-variante="v4b"] .chasseurs li + li::before{top:24px;bottom:24px}
+  .hero[data-variante="v4b"] .agriculteurs li::before{top:0;bottom:0}
+  /* V4 et V4 bis : entrée des accès, proposée le 27.11. La barre se déplie de gauche à droite par un masque,
+     sans toucher à la mise en page ; le contenu de chaque accès suit à 70 d'écart, puis la coche du permis
+     se trace. Moins d'une seconde, une fois par session en production, rien sous prefers-reduced-motion */
+  .hero[data-variante="v4b"].entree .acces-rapides{animation:deplier 520ms var(--courbe) 150ms both}
+  .hero[data-variante="v4b"].entree .acces > *{animation:apparaitre 360ms var(--courbe) calc(260ms + var(--i, 0) * 70ms) both}
+  /* V4 : chaque case se déplie à son tour, à 90 d'écart ; son contenu suit quand elle est à moitié ouverte */
+  .hero[data-variante="v4"].entree .acces{animation:deplier 420ms var(--courbe) calc(150ms + var(--i, 0) * 90ms) both}
+  .hero[data-variante="v4"].entree .acces > *{animation:apparaitre 320ms var(--courbe) calc(330ms + var(--i, 0) * 90ms) both}
+  .hero[data-variante^="v4"].entree .acces .coche{animation:tracer 520ms ease-out 900ms both}
+  @keyframes deplier{from{clip-path:inset(0 100% 0 0 round var(--rayon-moyen))}to{clip-path:inset(0 0 0 0 round var(--rayon-moyen))}}
+  @keyframes apparaitre{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+  /* V3, corrigé par Marines le 30.11 : à l'arrivée, le titre apparaît (700 ms), puis les quatre accès se déplient
+     l'un sous l'autre, de haut en bas (420 ms, 90 d'écart, à partir de 450 ms), la coche du permis à la fin */
+  .hero[data-variante="v3"].entree h1{animation:titre-hero 700ms var(--courbe) 100ms both}
+  .hero[data-variante="v3"].entree .groupe-acces li{animation:deplier-ligne 420ms var(--courbe) calc(450ms + var(--i, 0) * 90ms) both}
+  .hero[data-variante="v3"].entree .acces .coche{animation:tracer 520ms ease-out 1000ms both}
+  @keyframes titre-hero{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes deplier-ligne{from{clip-path:inset(0 0 100% 0);transform:translateY(-8px)}to{clip-path:inset(0 0 0 0);transform:none}}
+  @keyframes monter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  /* au survol et au focus, le picto fait le geste de la démarche, repris du prototype desktop validé */
+  .acces:hover .coche,.acces:focus-visible .coche{animation:tracer 520ms ease-out 140ms both}
+  .acces:hover .l4,.acces:focus-visible .l4{animation:tracer 700ms ease-in-out both}
+  .acces:hover .crayon,.acces:focus-visible .crayon{animation:ecrire 700ms ease-in-out both}
+  @keyframes tracer{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+  @keyframes ecrire{from{transform:translateX(-12px)}to{transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    .hero h1,.hero .acces-rapides,.hero .groupe-acces li,.hero .acces,.hero .acces > *,.acces .picto *{animation:none !important}
+  }
+
+  /* tout le bandeau est le lien, demandé par Marines le 01.12 : plus de « En savoir plus » ; le lien du message s'étend
+     au bandeau entier, la croix reste un bouton à part, au-dessus ; au survol, le message se souligne de gauche à droite */
+  .alerte{position:relative;height:60px;background:var(--fond-sombre);color:var(--texte-inv)}
+  .alerte .container{height:100%;display:flex;align-items:center;gap:24px}
+  .statut{display:inline-flex;align-items:center;gap:12px;font-size:14px;line-height:20px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+  .statut i{width:8px;height:8px;background:var(--texte-inv)}
+  .alerte p{flex:1;font-size:16px;line-height:24px;font-weight:500}
+  .alerte-lien{color:inherit;text-decoration:none}
+  .alerte-lien::after{content:"";position:absolute;inset:0}
+  .alerte .fermer{position:relative;z-index:1}
+  @media (hover:hover){ .alerte:hover .alerte-lien .trait{background-size:100% 1px} }
+  .alerte-lien:focus-visible .trait{background-size:100% 1px}
+  .fermer{width:44px;height:44px;display:grid;place-items:center;margin-right:-15px;color:var(--texte-inv);font-size:16px}
+
+  /* ---------- sections de la page d'accueil, reprises du Figma au 30.11 : actualités C3, agenda D,
+     Pour aller plus loin E, chiffres E2, pied de page ; textes mot pour mot ---------- */
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .sec{padding-block:120px}
+  .sec h2{font-family:"Faustina",Georgia,serif;font-size:39px;line-height:48px;font-weight:600;color:var(--texte)}
+  .tete-sec{display:flex;align-items:center;justify-content:space-between;margin-bottom:48px}
+  .bouton{display:inline-flex;align-items:center;height:56px;padding:0 24px;border-radius:var(--rayon-petit);background:var(--action);color:var(--texte-inv);font-size:14px;line-height:20px;font-weight:500;text-decoration:none}
+  .meta{font-size:14px;line-height:20px;color:var(--texte-2)}
+  .photo-cadre{display:block;position:relative;border-radius:var(--rayon-moyen);overflow:hidden}
+  .photo-cadre > i{position:absolute;inset:0;display:grid;place-items:center;background:var(--photo);font-style:normal;font-size:14px;line-height:20px;color:var(--texte-2);transition:transform 600ms var(--courbe)}
+
+  /* actualités : la une sur 6 colonnes, deux cartes portrait sur 3, En bref sur une ligne ;
+     3B, à voir avec 3D : au survol, la photo grossit de 4 % dans son cadre et le titre se souligne */
+  .actus-cartes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gouttiere);align-items:start}
+  .carte-actu{grid-column:span 3;display:flex;flex-direction:column;gap:16px;color:var(--texte);text-decoration:none}
+  .carte-actu.une{grid-column:span 6}
+  .carte-actu .photo-cadre{height:320px}
+  .carte-actu .texte{display:flex;flex-direction:column;gap:8px}
+  .carte-actu strong{font-family:"Faustina",Georgia,serif;font-weight:600;font-size:20px;line-height:25px}
+  .carte-actu.une strong{font-size:25px;line-height:30px}
+  .bref{margin-top:80px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gouttiere)}
+  .bref h3{grid-column:span 3;padding-top:16px;font-family:"Faustina",Georgia,serif;font-weight:600;font-size:20px;line-height:25px}
+  .breve{grid-column:span 3;display:flex;flex-direction:column;gap:4px;padding-top:16px;border-top:1px solid var(--filet);color:var(--texte);text-decoration:none}
+  .breve strong{font-size:16px;line-height:24px;font-weight:600}
+  @media (hover:hover){
+    .carte-actu:hover .photo-cadre > i{transform:scale(1.04)}
+    .carte-actu:hover .trait,.breve:hover .trait{background-size:100% 1px}
+  }
+
+  /* agenda : fond gris, frise de quatre dates, chaque rendez-vous un lien ;
+     4B, retenu le 30.11 : au survol ou au focus, le point grossit (de 12 à 16, puis à 20 depuis le 01.12) et l'intitulé se souligne ;
+     entrée demandée par Marines le 30.11 (deuxième passe) : le trait se trace, chaque date apparaît à son passage */
+  .agenda{background:var(--fond-section)}
+  .frise-trait{height:2px;background:var(--texte);margin-top:5px}
+  /* le point qui suivait la souris et l'agenda aimanté (01.12) sont retirés le 02.12, à la demande de Marines : au
+     survol, la date grossit (voir plus bas) */
+  .frise{position:relative;display:flow-root}   /* flow-root : la marge du trait reste dans la frise */
+  .rdvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--gouttiere);margin-top:-7px}
+  .rdv{position:relative;display:block;padding-top:36px;color:var(--texte);text-decoration:none}
+  .rdv::before{content:"";position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--texte);transition:transform 200ms var(--courbe)}
+  .rdv .date{display:flex;align-items:baseline;gap:8px}
+  .rdv .jour{font-family:"Faustina",Georgia,serif;font-weight:600;font-size:49px;line-height:56px}
+  .rdv .mois{font-family:"Faustina",Georgia,serif;font-weight:600;font-size:20px;line-height:25px;color:var(--texte-2)}
+  .rdv strong{display:block;margin-top:8px;font-size:16px;line-height:24px;font-weight:600}
+  .rdv .lieu{display:block;margin-top:4px;font-size:14px;line-height:21px;color:var(--texte-2)}
+  .rdv:focus-visible::before{transform:scale(1.67)}
+  @media (hover:hover){ .rdv:hover::before{transform:scale(1.67)} }
+
+  /* Pour aller plus loin, en index : le titre sur 4 colonnes, la liste sur 8, fond Fond/Section claire ;
+     5D retiré le 30.11 ; le titre reste collé à gauche, les lignes arrivent empilées puis se désempilent */
+  .plus{background:var(--nuit)}
+  .sec.plus{padding-block:160px}
+  .plus .container{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gouttiere);align-items:start}
+  .plus-titre{grid-column:span 4;position:relative}
+  .plus-liste{grid-column:span 8}
+  .ligne-plus{display:flex;gap:32px;padding:32px 0;color:var(--texte);text-decoration:none}
+  .plus-liste li + li .ligne-plus{border-top:1px solid var(--filet)}
+  .plus-liste li:first-child .ligne-plus{padding-top:0}
+  .plus-liste li:last-child .ligne-plus{padding-bottom:0}   /* sinon 32 s'ajoutent aux 160 du bas de la section */
+  .ligne-plus .photo-cadre{width:200px;height:150px;flex:none}
+  .ligne-plus .texte{display:flex;flex-direction:column;gap:8px}
+  .ligne-plus strong{font-family:"Faustina",Georgia,serif;font-weight:600;font-size:20px;line-height:25px}
+  .ligne-plus .desc{font-size:14px;line-height:21px;color:var(--texte-2)}
+  .ligne-plus .lire{padding-top:8px;font-size:14px;line-height:20px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+
+  /* chiffres : photo en retrait dans les marges (1 360 × 640, rayon 8), encart blanc de la colonne 2 à la 9 ;
+     6A, retenu le 30.11 : les chiffres comptent jusqu'à leur valeur, une fois, la vraie valeur lue par les lecteurs d'écran */
+  .bloc-photo{position:relative;height:640px;border-radius:var(--rayon-moyen);overflow:hidden;background:var(--photo);display:flex;align-items:flex-end;padding:40px 40px 40px 116px}
+  .repere-photo{position:absolute;left:116px;top:24px;font-size:14px;line-height:20px;color:var(--texte-2)}
+  .encart{width:896px;max-width:100%;background:var(--fond-page);border-radius:var(--rayon-moyen);padding:40px;display:flex;flex-direction:column;gap:32px}
+  .encart-chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gouttiere)}
+  .chiffre .nb{font-family:"Faustina",Georgia,serif;font-weight:600;font-size:61px;line-height:64px;font-variant-numeric:tabular-nums}
+  .chiffre .unite{font-family:"Faustina",Georgia,serif;font-weight:600;font-size:31px}
+  .chiffre .lib{display:block;margin-top:8px;font-size:16px;line-height:24px;color:var(--texte-2)}
+  .encart-pied{display:flex;align-items:center;justify-content:space-between}
+
+  /* pied de page, repris du Figma : fond sombre, trois blocs, barre légale ; aucune animation */
+  .pied{background:var(--fond-sombre);color:var(--texte-inv);padding-block:96px 48px}
+  .pied .container{display:flex;flex-direction:column;gap:72px}
+  .pied-colonnes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gouttiere)}
+  .pied-fede{grid-column:span 6;display:flex;flex-direction:column;gap:24px}
+  .logo-pied{display:block;color:var(--texte-inv)}
+  .logo-pied svg{display:block;width:400px;height:102px}
+  .pied-fede p{max-width:400px;font-size:14px;line-height:21px;color:var(--texte-inv-2)}
+  .pied-col{grid-column:span 3;display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:21px}
+  .pied-tete{font-size:14px;line-height:20px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+  .pied a{color:var(--texte-inv)}
+  .pied .adresse strong,.pied .tel{font-weight:500}
+  .pied .tel{text-decoration:none}
+  .bouton-clair{display:inline-flex;align-items:center;align-self:flex-start;height:48px;margin-top:8px;padding:0 24px;border-radius:var(--rayon-petit);background:var(--fond-page);color:var(--texte) !important;font-size:14px;line-height:20px;font-weight:500;text-decoration:none}
+
+  /* boutons, choix de Marines du 30.11 sur la planche des boutons : 1A aplat, avec l'animation 2B balayage.
+     Au survol, un aplat d'un cran plus clair entre par le côté d'où vient la souris (360 ms) et repart par celui où
+     elle sort (280 ms), comme les tuiles du hero (Marines, 02.12) ; au focus clavier, il entre par la gauche ; au doigt, l'état pressé apparaît d'un coup et s'efface en 240 ms ; sans mouvement sous
+     « réduire les animations » */
+  .bouton,.bouton-clair{position:relative;isolation:isolate;overflow:hidden;transition:background-color 240ms linear}
+  .bouton::before,.bouton-clair::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--mousse);
+    transform:scaleX(0);transform-origin:var(--sortie, 100%) 50%;transition:transform 280ms var(--courbe-sortie)}
+  .bouton-clair::before{background:var(--fond-section)}
+  .bouton:focus-visible::before,.bouton-clair:focus-visible::before{transform:scaleX(1);transform-origin:0 50%;transition:transform 360ms var(--courbe)}
+  @media (hover:hover){
+    .bouton:hover::before,.bouton-clair:hover::before{transform:scaleX(1);transform-origin:var(--entree, 0%) 50%;transition:transform 360ms var(--courbe)}
+  }
+  .bouton:active,.bouton-clair:active{transition:none}
+  .bouton:active{background:var(--nuit)}
+  .bouton-clair:active{background:var(--tilleul)}
+  .bouton:active::before,.bouton-clair:active::before{opacity:0;transition:none}
+  .pied .liens{display:flex;flex-direction:column;gap:8px}
+  .pied .liens a{text-decoration:none}
+  .pied .liens a{align-self:flex-start;background:linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;padding-bottom:2px;
+    transition:background-size 450ms var(--courbe)}
+  .reseaux{display:flex;gap:16px}
+  .reseaux i{width:28px;height:28px;background:var(--bois);border-radius:4px}   /* Rayon/Petit : 2 était hors échelle */
+  .barre-legale{display:flex;justify-content:space-between;padding-top:24px;border-top:1px solid var(--filet-inv);font-size:14px;line-height:20px;color:var(--texte-inv-2)}
+  /* crédit de l'agence (Marines, 02.12) : lien vers www.deuxquatre.fr, soulignement tracé au survol et au focus comme les autres liens */
+  .barre-legale .credit{color:inherit;text-decoration:none}
+  /* le © et les mentions de la fédération groupés à gauche (32 d'écart), le crédit de l'agence seul à droite (Marines, 02.12) */
+  .barre-legale{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gouttiere)}
+  .barre-legale .mentions{display:contents}
+  .barre-legale .mentions > span:first-child{grid-column:1 / span 5}    /* le © sur les colonnes 1 à 5 (en 4, il passe sur deux lignes à 1280) */
+  .barre-legale .mentions > span:last-child{grid-column:6 / span 5}     /* les mentions partent sur la colonne 6 */
+  .barre-legale > span:last-child{grid-column:11 / span 2;justify-self:end;white-space:nowrap}   /* le crédit calé sur le bord droit de la grille */
+  .barre-legale .credit:focus-visible .trait{background-size:100% 1px}
+  @media (hover:hover){ .barre-legale .credit:hover .trait{background-size:100% 1px} }
+
+  /* corrections du 30.11 : soulignement tracé au survol des actualités, apparitions au défilement */
+  .trait{background:linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;padding-bottom:2px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size 450ms var(--courbe)}
+  .carte-actu:focus-visible .trait,.breve:focus-visible .trait{background-size:100% 1px}
+  /* soulignement au survol, demandé par Marines le 01.12 pour tout le site : il se trace de gauche à droite (450 ms,
+     courbe du menu), comme sur les actualités, au lieu d'apparaître d'un coup ; même geste au focus clavier */
+  @media (hover:hover){
+    .lien:hover .trait,.carte:hover .trait,.acces:hover .trait,.rdv:hover .trait,.ligne-plus:hover .trait,.pied .liens a:hover{background-size:100% 1px}
+  }
+  .lien:focus-visible .trait,.carte:focus-visible .trait,.acces:focus-visible .trait,.rdv:focus-visible .trait,.ligne-plus:focus-visible .trait,
+  .pied .liens a:focus-visible{background-size:100% 1px}
+  .anime .actus .tete-sec,.anime .actus .carte-actu,.anime .actus .bref,.anime .agenda .tete-sec{opacity:0;transform:translateY(24px)}
+  .anime .vue .tete-sec,.anime .vue .carte-actu,.anime .vue .bref{opacity:1;transform:none;
+    transition:opacity 600ms var(--courbe) var(--d, 0ms),transform 700ms var(--courbe) var(--d, 0ms)}
+  .anime .vue .bref{--d:420ms}
+  /* agenda, deuxième passe du 30.11 : quand la frise est aux trois cinquièmes à l'écran, le trait se trace de
+     gauche à droite (900 ms) et chaque rendez-vous, point, jour, mois, intitulé et lieu, apparaît quand le trait
+     atteint son point ; les délais sont calculés en JS sur la courbe du trait */
+  .anime .frise-trait{transform:scaleX(0);transform-origin:0 50%}
+  .anime .frise.trace .frise-trait{transform:none;transition:transform 900ms cubic-bezier(.5,0,.25,1) 150ms}
+  .anime .rdvs li{opacity:0}
+  .anime .rdv > *{transform:translateY(10px)}
+  .anime .frise.trace .rdvs li{opacity:1;transition:opacity 360ms linear var(--d, 0ms)}
+  .anime .frise.trace .rdv > *{transform:none;transition:transform 520ms var(--courbe) var(--d, 0ms)}
+
+  /* Pour aller plus loin, deuxième passe du 30.11 : le titre reste collé à gauche (sous l'en-tête replié de 80)
+     pendant que la liste défile ; les quatre lignes arrivent empilées sous la première, décalées de 10 et
+     réduites de 3 % par rang, et se désempilent quand le haut de la liste passe aux sept dixièmes de l'écran
+     (800 ms, 110 d'écart). En remontant, quand le haut de la liste redescend aux huit dixièmes, les lignes
+     se replient dans la première, la dernière d'abord (600 ms, 90 d'écart) ; l'espace reste réservé, la page
+     ne saute pas */
+  .plus-titre{position:sticky;top:168px;transition:top 200ms var(--courbe)}
+  /* collé 48 sous l'en-tête : 168 quand le rang de service est là, 128 quand il est replié */
+  header.compact ~ main .plus-titre{top:128px}
+  .anime .plus-liste li{position:relative;transform:var(--pile, none);transform-origin:50% 100%}
+  .anime .plus-liste .ligne-plus{background:var(--nuit);box-shadow:0 6px 16px rgb(0 0 0 / .35)}
+  .anime .plus-liste.pret li{transition:transform 600ms var(--courbe) var(--dr, 0ms)}
+  .anime .plus-liste.pret .ligne-plus{transition:box-shadow 300ms linear var(--dr, 0ms),border-top-color 200ms linear}
+  .anime .plus-liste.deplie li{transform:none;transition:transform 800ms var(--courbe) var(--d, 0ms)}
+  .anime .plus-liste li + li .ligne-plus{border-top-color:transparent}
+  .anime .plus-liste.deplie .ligne-plus{box-shadow:0 6px 16px rgb(21 43 17 / 0);border-top-color:var(--filet);
+    transition:box-shadow 400ms linear calc(var(--d, 0ms) + 500ms),border-top-color 300ms linear calc(var(--d, 0ms) + 500ms)}
+  .anime .plus-liste.deplie .ligne-plus:focus-visible{box-shadow:0 0 0 2px var(--fond-page);transition:none}
+
+  @media (prefers-reduced-motion: reduce){
+    header,.rang1,.plus-titre,.photo-cadre > i,.rdv::before,.bouton::before,.bouton-clair::before{transition:none !important}
+  }
+
+
+  /* ===================== COULEUR (02.12.2026) ===================== */
+  /* en-tête : rang 1 sur crème, liens en vert profond ; rang 2 sur vert profond, logo et rubriques en crème.
+     Espace adhérent en vert profond sur toute la hauteur du rang : il rejoint la barre et se lit comme un onglet */
+  header{color:var(--texte);background:var(--creme)}
+  .rang1{background:var(--creme);box-shadow:none}
+  .rang2{background:var(--profond);color:var(--creme);border-bottom:0}
+  .logo{color:var(--creme)}
+  .rub svg{color:var(--tilleul)}
+  /* survol et rubrique ouverte : vert mousse, la couleur des survols dans le nuancier (crème dessus, 5,1:1) */
+  .rub::before{background:var(--mousse)}
+  /* cartouche de survol du rang 1 : tilleul, le texte reste vert profond (10,1:1) */
+  .survol{background:var(--tilleul)}
+  /* méga-menu : panneau crème, texte vert profond, en-têtes de groupe et descriptions en brun bois, survols tilleul */
+  .mega{background:var(--creme);color:var(--texte)}
+  /* focus 3B inversé sur les fonds sombres : crème au bord, vert profond collé */
+  .rang2 :focus-visible,.agenda :focus-visible,.plus :focus-visible{outline-color:var(--creme);box-shadow:0 0 0 2px var(--profond)}
+
+  /* hero E, à la manière de la FNC (retenu par Marines le 01.12) : photo plein cadre, voile vert profond à 30 % partout
+     plus un dégradé vers le bas jusqu'à 55 % ; titre centré en crème, « partagée. » en tilleul ; les quatre accès en barre
+     de tuiles de 280, 3 jointes + 1 à part, posée sur le bandeau d'alerte et calée sur le bord droit de la grille, titres
+     seuls. Le vert profond sous la photo sert de fond si l'image manque */
+  .hero[data-variante="e"]{gap:0;background:linear-gradient(to bottom, rgb(21 43 17 / 0) 35%, rgb(21 43 17 / .55) 100%),
+    linear-gradient(rgb(21 43 17 / .3), rgb(21 43 17 / .3)), url(photos/hero-lever-soleil.jpg) center / cover no-repeat var(--profond)}
+  .hero[data-variante="e"] .repere{display:none}
+  .hero[data-variante="e"] .contenu{flex:1;display:flex;flex-direction:column;align-items:flex-end}
+  .hero[data-variante="e"] h1{align-self:stretch;margin-block:auto;text-align:center;color:var(--creme)}
+  .hero[data-variante="e"] h1 .accent{color:var(--tilleul)}
+  .hero[data-variante="e"] .acces-rapides{display:flex;align-items:flex-end;gap:16px}
+  .hero[data-variante="e"] .groupe-acces{display:flex;flex-direction:row;border-radius:0}
+  .hero[data-variante="e"] .groupe-acces li{flex:none;width:280px}
+  .hero[data-variante="e"] .acces{--fond:var(--mousse);display:flex;align-items:center;gap:16px;min-height:106px;padding:28px 24px;
+    color:var(--creme);background:var(--fond);transition:background-color 240ms linear}
+  .hero[data-variante="e"] .acces .picto{flex:none}
+  .hero[data-variante="e"] .acces .desc{display:none}
+  .hero[data-variante="e"] .groupe-acces li + li .acces{box-shadow:inset 1px 0 0 rgb(244 239 227 / .3)}
+  .hero[data-variante="e"] .acces:focus-visible{outline:2px solid var(--creme);outline-offset:-4px;box-shadow:none}
+  /* barre sur la grille (Marines, 02.12, « on n'est pas pile poil sur la grille ») : chaque tuile couvre 3 colonnes ;
+     les trois tuiles chasseurs, jointes, sur les colonnes 1 à 9, séparateurs au milieu des gouttières ; la tuile
+     agriculteurs sur 10 à 12, une gouttière de photo entre les deux ; le contenu de chaque tuile part du début de sa
+     colonne plus 24. Largeurs d'une tuile chasseurs : 3 colonnes + 2,5 gouttières (bords) ou + 3 (milieu) */
+  .hero[data-variante="e"] .acces-rapides{align-self:stretch;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gouttiere);align-items:end}
+  .hero[data-variante="e"] .groupe-acces.chasseurs{grid-column:1 / span 9;display:grid;
+    grid-template-columns:calc((100% - 8 * var(--gouttiere)) / 3 + 2.5 * var(--gouttiere)) calc((100% - 8 * var(--gouttiere)) / 3 + 3 * var(--gouttiere)) calc((100% - 8 * var(--gouttiere)) / 3 + 2.5 * var(--gouttiere))}
+  .hero[data-variante="e"] .groupe-acces.agriculteurs{grid-column:10 / span 3;display:grid}
+  .hero[data-variante="e"] .groupe-acces li{width:auto}
+  .hero[data-variante="e"] .groupe-acces.chasseurs li + li .acces{padding-left:calc(var(--gouttiere) / 2 + 24px)}
+  /* survol des tuiles : le balayage, préféré par Marines le 02.12 à la place du soulignement (tilleul et soulignement
+     retirés). Un aplat vert profond entre par le côté d'où vient la souris (360 ms) et repart par celui où elle sort
+     (280 ms) : passer d'une tuile à l'autre, dans un sens ou dans l'autre, fait glisser l'aplat avec la main. Au
+     clavier, il entre par la gauche. Texte crème à 13,2:1 (5,1 sur la mousse) ; en verre, vert profond à 70 % */
+  .hero[data-variante="e"] .acces{position:relative;isolation:isolate}
+  .hero[data-variante="e"] .acces .trait{background-image:none}
+  .hero[data-variante="e"] .acces::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--profond);
+    transform:scaleX(0);transform-origin:var(--sortie, 100%) 50%;transition:transform 280ms var(--courbe-sortie)}
+  .hero[data-tuiles="verre"] .acces::before{background:rgb(21 43 17 / .7)}
+  .hero[data-variante="e"] .acces:focus-visible::before{transform:scaleX(1);transform-origin:0 50%;transition:transform 360ms var(--courbe)}
+  @media (hover:hover){
+    .hero[data-variante="e"] .acces:hover::before{transform:scaleX(1);transform-origin:var(--entree, 0%) 50%;transition:transform 360ms var(--courbe)}
+  }
+  .hero[data-variante="e"] .acces:active{background:var(--nuit);transition:none}
+  .hero[data-variante="e"] .acces:active::before{opacity:0;transition:none}
+  @media (prefers-reduced-motion: reduce){ .hero .acces::before,.hero .acces{transition:none !important} }
+  /* variante en verre (E2) : voile blanc à 18 %, flou d'arrière-plan de 32, bord blanc à 35 %, séparateurs à 25 % */
+  .hero[data-tuiles="verre"] .groupe-acces{background:rgb(255 255 255 / .18);-webkit-backdrop-filter:blur(32px);backdrop-filter:blur(32px);
+    box-shadow:inset 0 0 0 1px rgb(255 255 255 / .35)}
+  .hero[data-tuiles="verre"] .acces{--fond:transparent}
+  .hero[data-tuiles="verre"] .groupe-acces li + li .acces{box-shadow:inset 1px 0 0 rgb(255 255 255 / .25)}
+  /* entrée : le titre apparaît (700 ms), puis chaque bloc de tuiles se déplie de bas en haut depuis le bandeau
+     (480 ms, 120 d'écart), et le contenu de chaque tuile monte à son tour (70 d'écart) ; rien sous « réduire les animations » */
+  /* plus lente, à la demande de Marines (02.12) : « La chasse en Mayenne, » monte (1 000 ms, dès 200), puis « gérée,
+     encadrée, partagée. » (1 000 ms, dès 900), puis les deux blocs de tuiles se déplient (800 ms, dès 1 700, 250 d'écart)
+     et le contenu de chaque tuile monte (600 ms, dès 2 000, 120 d'écart). Environ 3 s en tout : au-delà de la règle
+     « moins d'une seconde », choix assumé pour l'arrivée sur le site, une fois par session en production */
+  .hero[data-variante="e"] h1 .ligne{display:inline-block}
+  .hero[data-variante="e"].entree h1 .l1{animation:titre-hero 1000ms var(--courbe) 200ms both}
+  .hero[data-variante="e"].entree h1 .l2{animation:titre-hero 1000ms var(--courbe) 900ms both}
+  .hero[data-variante="e"].entree .groupe-acces{animation:deplier-haut 800ms var(--courbe) calc(1700ms + var(--g, 0) * 250ms) both}
+  .hero[data-variante="e"].entree .acces > *{animation:monter 600ms var(--courbe) calc(2000ms + var(--i, 0) * 120ms) both}
+  @keyframes deplier-haut{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+  @media (prefers-reduced-motion: reduce){ .hero .groupe-acces,.hero h1 .ligne{animation:none !important} }
+
+  /* En bref (Marines, 02.12) : au survol ou au focus du bloc, « En bref » se remplit de tilleul comme un tag (360 ms, de
+     gauche à droite, 8 de marge intérieure compensée pour rester sur la grille) ; au survol d'une brève, son titre se
+     surligne en tilleul de gauche à droite (450 ms) au lieu d'être souligné. Pas de passage en gras : le texte
+     s'élargirait et ferait bouger les lignes sous la souris */
+  .bref h3 .etiquette{display:inline-block;margin-left:-8px;padding:2px 8px;border-radius:var(--rayon-petit);
+    background:linear-gradient(var(--tilleul), var(--tilleul)) 0 0 / 0 100% no-repeat;transition:background-size 360ms var(--courbe)}
+  .bref:focus-within h3 .etiquette{background-size:100% 100%}
+  .bref .breve .trait{background-image:linear-gradient(var(--tilleul), var(--tilleul));background-position:0 0;background-size:0 100%;padding:0 2px;margin:0 -2px}
+  .bref .breve:focus-visible .trait{background-size:100% 100%}
+  .bref .breve:active .trait{background-size:100% 100%;transition:none}
+  @media (hover:hover){
+    .bref:hover h3 .etiquette{background-size:100% 100%}
+    .bref .breve:hover .trait{background-size:100% 100%}
+  }
+  /* Pour aller plus loin (Marines, 02.12) : plus de soulignement du titre ; la vignette grandit de 6 % au survol et au
+     focus (450 ms), depuis son bord gauche qui reste sur la grille, vers le texte : rien ne bouge autour */
+  .ligne-plus .trait{background-image:none}
+  .ligne-plus .photo-cadre{transform-origin:0 50%;transition:transform 450ms var(--courbe)}
+  /* le texte suit la vignette : il glisse des 20 qu'elle gagne (200 × 10 %, d'abord 6 %), l'écart de 32 reste le même (Marines, 02.12) */
+  .ligne-plus .texte{transition:transform 450ms var(--courbe)}
+  .ligne-plus{--zoom:1.1;--glisse:20px}
+  .ligne-plus:focus-visible .photo-cadre{transform:scale(var(--zoom))}
+  .ligne-plus:focus-visible .texte{transform:translateX(var(--glisse))}
+  .ligne-plus:active .photo-cadre{transform:scale(var(--zoom));transition:none}
+  .ligne-plus:active .texte{transform:translateX(var(--glisse));transition:none}
+  @media (hover:hover){ .ligne-plus:hover .photo-cadre{transform:scale(var(--zoom))} .ligne-plus:hover .texte{transform:translateX(var(--glisse))} }
+  /* Version « grandes photos » (Marines, 02.12, pour voir) : la photo couvre 4 des 8 colonnes de la liste (432 × 324 à
+     1440, en 4:3), le texte occupe les 4 suivantes et part sur la colonne 9 (968). Au survol la photo grandit de 5 %
+     au lieu de 10 % (sinon le texte glisserait de 43) ; le texte, aussi large qu'elle, glisse de 5 % de sa largeur,
+     soit exactement ce qu'elle gagne (22 à 1440, 19 à 1280) */
+  .plus[data-photos="grandes"] .ligne-plus{--zoom:1.05;--glisse:5%}
+  .plus[data-photos="grandes"] .ligne-plus .photo-cadre{width:calc(50% - var(--gouttiere) / 2);height:auto;aspect-ratio:4 / 3}
+  .plus[data-photos="grandes"] .ligne-plus .texte{flex:1;min-width:0}
+  /* « En savoir plus » n'est plus souligné en permanence : le filet se trace de gauche à droite au survol et au focus de
+     la ligne (450 ms), comme les autres liens (Marines, 02.12) */
+  .ligne-plus .lire{align-self:flex-start;text-decoration:none;padding-bottom:2px;
+    background:linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;transition:background-size 450ms var(--courbe)}
+  .ligne-plus:focus-visible .lire{background-size:100% 1px}
+  .ligne-plus:active .lire{background-size:100% 1px;transition:none}
+  @media (hover:hover){ .ligne-plus:hover .lire{background-size:100% 1px} }
+  @media (prefers-reduced-motion: reduce){ .ligne-plus .lire{transition:none !important} }
+  @media (prefers-reduced-motion: reduce){ .bref h3 .etiquette,.bref .breve .trait,.ligne-plus .photo-cadre,.ligne-plus .texte{transition:none !important} }
+
+  /* bandeau d'alerte en vert historique, choix de Marines dans le Figma ; la crème n'y fait que 3,7:1 (sous AA en 16) */
+  .alerte{background:var(--historique);color:var(--creme)}
+
+  /* actualités sur blanc ; la rubrique devient un tag tilleul à côté de la date, sans point médian (validé le 01.12) */
+  .actus{background:var(--blanc)}
+  .meta-ligne{display:flex;align-items:center;gap:12px}
+  .tag{display:inline-block;padding:2px 8px;border-radius:var(--rayon-petit);background:var(--tilleul);color:var(--profond);
+    font-size:14px;line-height:20px;font-weight:500}
+  .photo-cadre > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 600ms var(--courbe)}
+  @media (hover:hover){ .carte-actu:hover .photo-cadre > img{transform:scale(1.04)} }
+
+  /* agenda sur vert mousse : tout en crème (le tilleul y tomberait à 3,9:1) */
+  .agenda{background:var(--mousse);color:var(--creme)}
+  .agenda h2{color:var(--creme)}
+  .frise-trait{background:var(--creme)}
+  .rdv{color:var(--creme)}
+  .rdv::before{background:var(--creme)}
+  .rdv .mois,.rdv .lieu{color:var(--creme)}
+  .agenda .bouton{background:var(--creme);color:var(--profond)}
+  .agenda .bouton::before{background:var(--tilleul)}
+  /* au survol et au focus d'un rendez-vous, la date (jour et mois) grossit de 20 % depuis son coin bas gauche, vers le
+     haut et la droite : rien ne bouge autour (Marines, 02.12, à la place du point qui suivait la souris). Propriété
+     scale, indépendante du transform de l'entrée de la frise ; sélecteur renforcé pour passer après elle */
+  .agenda .frise .rdvs .rdv .date{width:fit-content;transform-origin:0 100%;transition:transform 520ms var(--courbe) var(--d, 0ms),scale 360ms var(--courbe)}
+  .agenda .frise .rdvs .rdv:focus-visible .date{scale:1.2}
+  @media (hover:hover){ .agenda .frise .rdvs .rdv:hover .date{scale:1.2} }
+  @media (prefers-reduced-motion: reduce){ .agenda .frise .rdvs .rdv .date{transition:none} }
+  .agenda .bouton:active{background:var(--tilleul)}
+
+  /* Pour aller plus loin sur vert nuit : titres en crème, descriptions en tilleul, filets en vert mousse */
+  .plus h2{color:var(--creme)}
+  .ligne-plus{color:var(--creme)}
+  .ligne-plus .desc{color:var(--tilleul)}
+  .plus-liste li + li .ligne-plus,.anime .plus-liste.deplie .ligne-plus{border-top-color:var(--mousse)}
+
+  /* chiffres sur crème : la photo du marais vu du ciel en bloc de 1 360 × 640, encart crème */
+  .chiffres{background:var(--creme)}
+  .bloc-photo{background:url(photos/chiffres-marais.jpg) center / cover no-repeat var(--mousse)}
+  .repere-photo{display:none}
+  .encart{background:var(--creme)}
+
+  /* pied de page vert profond : textes en crème, en-têtes et horaires en tilleul, filets en vert mousse */
+  .pied{background:var(--profond)}
+  .pied-tete,.pied .horaires{color:var(--tilleul)}
+
+  /* ---------- commande du prototype, hors maquette : choisir les tuiles du hero ---------- */
+  .essai{position:fixed;right:16px;top:136px;z-index:45;display:flex;align-items:center;gap:4px;padding:4px;
+    background:var(--fond-page);border:1px solid var(--filet);border-radius:var(--rayon-petit);
+    font-size:13px;line-height:20px;box-shadow:0 4px 16px rgb(21 43 17 / .12)}
+  .essai span{padding:0 8px;color:var(--texte-2)}
+  .essai button{padding:6px 10px;border-radius:2px}
+  .essai .essai-sep{margin-left:8px;padding-left:16px;border-left:1px solid var(--filet)}
+  .essai button[aria-pressed="true"]{background:var(--fond-sombre);color:var(--texte-inv)}
+  .essai #rejouer{margin-left:4px;text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<svg style="display:none"><symbol id="i-fermer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5.64 5.64l12.72 12.72M18.36 5.64L5.64 18.36"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-soleil" viewBox="0 0 24 24"><g fill="currentColor">
+    <path d="M12 18.6004C12.6626 18.6004 13.2 19.1371 13.2002 19.7996V21.7996C13.2002 22.4624 12.6627 22.9998 12 22.9998C11.3373 22.9997 10.7998 22.4623 10.7998 21.7996V19.7996C10.8 19.1371 11.3375 18.6005 12 18.6004Z"/>
+    <path d="M5.63184 16.6717C6.10046 16.2031 6.86047 16.2031 7.3291 16.6717C7.79744 17.1403 7.79763 17.9004 7.3291 18.369L5.91895 19.7781C5.45032 20.2468 4.69031 20.2468 4.22168 19.7781C3.7533 19.3096 3.75329 18.5504 4.22168 18.0818L5.63184 16.6717Z"/>
+    <path d="M16.6719 16.6717C17.1405 16.2031 17.9005 16.2031 18.3691 16.6717L19.7783 18.0818C20.247 18.5505 20.247 19.3095 19.7783 19.7781C19.3097 20.2468 18.5507 20.2468 18.082 19.7781L16.6719 18.369C16.2032 17.9003 16.2032 17.1403 16.6719 16.6717Z"/>
+    <path d="M12 7.40021C14.5405 7.40021 16.6005 9.45939 16.6006 11.9998C16.6006 14.5403 14.5405 16.6004 12 16.6004C9.45967 16.6002 7.40039 14.5402 7.40039 11.9998C7.40049 9.45952 9.45973 7.40042 12 7.40021Z"/>
+    <path d="M4.2002 10.7996C4.86287 10.7996 5.40028 11.3372 5.40039 11.9998C5.40039 12.6626 4.86294 13.2 4.2002 13.2H2.2002C1.53745 13.2 1 12.6626 1 11.9998C1.00011 11.3372 1.53752 10.7996 2.2002 10.7996H4.2002Z"/>
+    <path d="M21.7998 10.7996C22.4625 10.7996 22.9999 11.3372 23 11.9998C23 12.6626 22.4625 13.2 21.7998 13.2H19.7998C19.1372 13.1998 18.6006 12.6624 18.6006 11.9998C18.6007 11.3373 19.1373 10.7998 19.7998 10.7996H21.7998Z"/>
+    <path d="M4.22168 4.2215C4.69031 3.75287 5.45032 3.75287 5.91895 4.2215L7.3291 5.63165C7.79746 6.1003 7.79764 6.86038 7.3291 7.32892C6.86056 7.79746 6.10049 7.79727 5.63184 7.32892L4.22168 5.91876C3.75305 5.45013 3.75305 4.69013 4.22168 4.2215Z"/>
+    <path d="M18.082 4.2215C18.5506 3.75311 19.3097 3.75312 19.7783 4.2215C20.247 4.69013 20.247 5.45013 19.7783 5.91876L18.3691 7.32892C17.9006 7.79745 17.1405 7.79726 16.6719 7.32892C16.2032 6.86029 16.2032 6.10028 16.6719 5.63165L18.082 4.2215Z"/>
+    <path d="M12 0.999817C12.6627 0.999817 13.2002 1.53727 13.2002 2.20001V4.20001C13.2002 4.86275 12.6627 5.40021 12 5.40021C11.3373 5.4001 10.7998 4.86269 10.7998 4.20001V2.20001C10.7998 1.53734 11.3373 0.999923 12 0.999817Z"/>
+  </g></symbol><symbol id="i-lune" viewBox="0 0 24 24"><path fill="currentColor" d="M9.18029 3.24001C7.89661 3.82592 6.77388 4.71392 5.90806 5.82813C5.04223 6.94234 4.45905 8.24962 4.20837 9.63824C3.95768 11.0269 4.04694 12.4555 4.46852 13.8022C4.89009 15.1488 5.63145 16.3733 6.62922 17.3711C7.627 18.3688 8.85152 19.1102 10.1981 19.5318C11.5448 19.9534 12.9734 20.0426 14.3621 19.7919C15.7507 19.5412 17.058 18.9581 18.1722 18.0922C19.2864 17.2264 20.1744 16.1037 20.7603 14.82C20.8364 14.6579 20.8613 14.4765 20.8316 14.2999C20.8019 14.1233 20.719 13.9599 20.594 13.8317C20.469 13.7035 20.3079 13.6164 20.1321 13.5821C19.9563 13.5479 19.7743 13.5681 19.6103 13.64C18.3165 14.1809 16.8911 14.3249 15.5153 14.0536C14.1395 13.7823 12.8755 13.108 11.8839 12.1164C10.8923 11.1248 10.218 9.86079 9.94671 8.48499C9.67541 7.10919 9.81937 5.68378 10.3603 4.39001C10.4322 4.22601 10.4524 4.04398 10.4182 3.86821C10.3839 3.69244 10.2968 3.5313 10.1686 3.40631C10.0403 3.28133 9.87702 3.19844 9.70043 3.16873C9.52383 3.13901 9.34237 3.16388 9.18029 3.24001Z"/></symbol><symbol id="i-loupe" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M9.59961 2C13.7968 2 17.2 5.40242 17.2002 9.59961C17.2002 11.0271 16.8048 12.3618 16.1201 13.5029L21.5088 18.8926C22.2307 19.6151 22.2311 20.7865 21.5088 21.5088C20.7865 22.2309 19.615 22.2307 18.8926 21.5088L13.5029 16.1201C12.3618 16.8048 11.0271 17.2002 9.59961 17.2002C5.40242 17.2 2 13.7968 2 9.59961C2.00021 5.40255 5.40255 2.00021 9.59961 2ZM9.60059 4.7002C6.89453 4.7002 4.70041 6.8936 4.7002 9.59961C4.7002 12.3058 6.89439 14.5 9.60059 14.5C12.3066 14.4998 14.5 12.3057 14.5 9.59961C14.4998 6.89373 12.3065 4.70041 9.60059 4.7002Z"/></symbol><symbol id="i-compte" viewBox="0 0 64 64"><path fill="currentColor" d="M45.1699 35C45.4338 34.9998 45.6957 35.0521 45.9395 35.1533C46.1829 35.2545 46.4039 35.4029 46.5898 35.5898L57.4102 46.4102C57.5971 46.5961 57.7455 46.8171 57.8467 47.0605C57.9479 47.3043 58.0002 47.5662 58 47.8301V58C58 58.5304 57.7891 59.039 57.4141 59.4141C57.039 59.7891 56.5304 60 56 60H8C7.46957 60 6.96101 59.7891 6.58594 59.4141C6.21087 59.039 6 58.5304 6 58V47.8301C5.99979 47.5662 6.05206 47.3043 6.15332 47.0605C6.25455 46.8171 6.40288 46.5961 6.58984 46.4102L17.4102 35.5898C17.5961 35.4029 17.8171 35.2545 18.0605 35.1533C18.3043 35.0521 18.5662 34.9998 18.8301 35H45.1699Z"/><path fill="currentColor" d="M32 4.5C35.3152 4.5 38.4947 5.81693 40.8389 8.16113C43.1831 10.5053 44.5 13.6848 44.5 17C44.5 20.3152 43.1831 23.4947 40.8389 25.8389C38.4947 28.1831 35.3152 29.5 32 29.5C28.6848 29.5 25.5053 28.1831 23.1611 25.8389C20.8169 23.4947 19.5 20.3152 19.5 17C19.5 13.6848 20.8169 10.5053 23.1611 8.16113C25.5053 5.81693 28.6848 4.5 32 4.5Z"/></symbol></svg>
+
+<header id="entete">
+  <div class="rang1"><div class="container">
+    <div class="astres">
+      <span class="astre"><svg aria-hidden="true"><use href="#i-soleil"/></svg>Lever 7h42</span>
+      <span class="astre"><svg aria-hidden="true"><use href="#i-lune"/></svg>Coucher 20h14</span>
+    </div>
+    <div class="services">
+      <span class="survol" aria-hidden="true"></span>
+      <a href="#" class="rech"><svg aria-hidden="true"><use href="#i-loupe"/></svg>Rechercher</a>
+      <a href="#">Nous contacter</a>
+      <a href="#">Dates de chasse</a>
+      <a href="#" class="adherent"><svg class="picto-compte" aria-hidden="true"><use href="#i-compte"/></svg><span class="adh-lib">Espace adhérent</span></a>
+    </div>
+  </div></div>
+  <div class="rang2"><div class="container">
+    <a class="logo" href="#" aria-label="Fédération des Chasseurs de la Mayenne, accueil"><svg viewBox="43.98 43.98 732.94 187.51" aria-hidden="true" focusable="false"><g fill="currentColor" transform="translate(43.9768,43.9768)"><g transform="scale(0.992144)">
+<g id="Symbole_reequilibre" transform="scale(1.039370)">
+<g>
+	<g>
+		<g>
+			<path d="M232.998,103.594c-0.045,0.082-0.123,0.226-0.218,0.406c-0.216,0.408-0.36,0.719-0.387,0.759
+				c-0.99,1.474-1.606,3.134-2.651,4.584c-0.984,1.419-1.884,2.929-2.017,4.692c0.072,0.918-0.846,2.458,0.145,2.989
+				c0.235,0.121,0.411,0.175,0.646,0.012c0.997-0.38,1.763,0.646,1.951,1.486c-1.166,0.181-2.259-0.254-3.412-0.121
+				c-2.246-2.005-0.296-5.604-0.441-8.231c1.771-5.797,2.646-7.216,3.107-7.136c0.147,0.025,0.324,0.216,0.851,0.378
+				c0.367,0.113,0.659,0.136,1.091,0.169C231.998,103.605,232.454,103.623,232.998,103.594z"/>
+			<path d="M232.685,103.411c-0.801,1.466-1.593,2.939-2.411,4.397c-0.899,1.603-2.117,3-2.649,4.794
+				c-0.221,0.746-0.208,1.499-0.367,2.25c-0.118,0.557-0.317,1.171-0.158,1.741c0.139,0.494,0.576,0.859,1.091,0.894
+				c0.447,0.03,0.756-0.295,1.203-0.021c0.392,0.24,0.609,0.73,0.721,1.152c0.116-0.153,0.233-0.306,0.349-0.459
+				c-0.713,0.084-1.392-0.015-2.1-0.09c-0.308-0.033-0.759,0.034-1.047-0.052c-0.285-0.086-0.418-0.287-0.576-0.559
+				c-0.546-0.942-0.457-2.119-0.306-3.154c0.155-1.063,0.417-2.111,0.513-3.183c0.053-0.589,0.086-1.104,0.266-1.679
+				c0.199-0.636,0.404-1.271,0.619-1.902c0.431-1.27,0.835-2.841,1.668-3.929c0.215-0.281,0.126-0.23,0.316-0.127
+				c0.956,0.518,2.119,0.515,3.178,0.473c0.465-0.019,0.467-0.743,0-0.725c-0.528,0.021-1.054,0.017-1.58-0.033
+				c-0.541-0.051-0.948-0.261-1.438-0.453c-0.259-0.101-0.455-0.092-0.691,0.058c-0.623,0.397-0.945,1.386-1.212,2.02
+				c-0.32,0.76-0.601,1.535-0.869,2.315c-0.346,1.007-0.89,2.157-0.951,3.216c-0.11,1.911-0.795,3.846-0.635,5.766
+				c0.074,0.879,0.387,1.886,1.1,2.466c0.394,0.321,1.021,0.146,1.513,0.195c0.752,0.075,1.473,0.192,2.231,0.103
+				c0.231-0.027,0.415-0.21,0.349-0.459c-0.15-0.566-0.436-1.114-0.908-1.478c-0.491-0.379-0.914-0.34-1.489-0.261
+				c-1.009,0.139-0.563-1.15-0.441-1.731c0.151-0.721,0.135-1.447,0.347-2.16c0.524-1.769,1.763-3.149,2.64-4.736
+				c0.787-1.426,1.567-2.853,2.347-4.281C233.535,103.368,232.909,103.002,232.685,103.411z"/>
+		</g>
+		<g>
+			<path d="M223.862,103.605c-0.441,1.178-1.812,1.624-4.366,2.826c-0.652,0.308-1.316,0.61-2.017,0.713
+				c1.015,1.528,2.869,2.881,4.137,4.36c0.296,0.453,0.537,0.954,0.574,1.498c-0.079,0.743-1.618,2.053-1.745,0.676
+				c0.066-2.832-2.983-3.569-4.692-5.187c-0.35-0.254-0.483-0.676-0.839-0.9c-0.211-0.308-0.876-0.525-0.773-0.924
+				c0.815-0.978,2.403-0.803,3.267-1.733c0.586-0.628-0.012-1.661-0.556-2.331c1.172-0.966,2.023-1.818,2.615-2.47
+				c0.652-0.713,1.202-1.395,2.234-1.788c0.356-0.133,0.7-0.211,1.002-0.248c0.018,0.06,0.036,0.103,0.048,0.121
+				C222.872,98.43,224.587,101.685,223.862,103.605z"/>
+			<path d="M223.513,103.509c-0.343,0.837-1.301,1.253-2.062,1.62c-1.29,0.62-2.653,1.409-4.068,1.666
+				c-0.221,0.04-0.342,0.35-0.217,0.532c0.581,0.842,1.292,1.567,2.03,2.271c0.769,0.735,1.741,1.463,2.287,2.387
+				c0.255,0.433,0.461,0.94,0.151,1.379c-0.162,0.229-0.588,0.726-0.813,0.397c-0.135-0.198-0.073-0.914-0.153-1.19
+				c-0.094-0.324-0.237-0.64-0.42-0.923c-0.784-1.211-2.139-1.877-3.295-2.67c-0.696-0.478-1.178-1.082-1.785-1.643
+				c-0.122-0.113-0.237-0.222-0.368-0.327c-0.235-0.189-0.285-0.12-0.155-0.322c0.218-0.34,0.944-0.467,1.302-0.585
+				c0.726-0.239,1.669-0.544,1.972-1.328c0.334-0.862-0.307-1.779-0.812-2.426c0,0.171,0,0.342,0,0.512
+				c0.901-0.751,1.763-1.544,2.558-2.408c0.915-0.995,1.734-1.793,3.134-2.004c-0.149-0.084-0.297-0.169-0.446-0.253
+				C223.014,99.845,224.133,101.67,223.513,103.509c-0.149,0.443,0.55,0.633,0.699,0.193c0.669-1.983-0.445-3.916-1.16-5.7
+				c-0.08-0.199-0.232-0.285-0.446-0.253c-1.342,0.202-2.283,0.905-3.174,1.884c-0.886,0.972-1.826,1.873-2.837,2.715
+				c-0.163,0.136-0.111,0.37,0,0.512c0.389,0.499,1.033,1.406,0.413,1.957c-0.422,0.375-1.02,0.503-1.541,0.68
+				c-0.541,0.184-1.753,0.571-1.695,1.313c0.023,0.295,0.244,0.489,0.453,0.667c0.415,0.354,0.737,0.74,1.111,1.132
+				c0.568,0.595,1.311,1.043,1.997,1.485c0.723,0.467,1.487,0.931,2.047,1.598c0.284,0.338,0.503,0.728,0.613,1.157
+				c0.107,0.418,0.015,0.896,0.192,1.294c0.58,1.302,2.321-0.211,2.367-1.139c0.056-1.149-0.98-2.123-1.719-2.844
+				c-1.05-1.026-2.202-1.979-3.041-3.196c-0.072,0.177-0.144,0.355-0.217,0.532c1.585-0.288,3.171-1.19,4.599-1.915
+				c0.865-0.44,1.657-0.95,2.037-1.877C224.389,103.271,223.688,103.083,223.513,103.509z"/>
+		</g>
+		<g>
+			<path d="M259.682,88.454c-0.405,2.065-2.071,4.3-4.3,4.439c-1.021-0.024-1.727-0.785-2.796-0.628
+				c-0.912,0.707,0.103,1.48-0.574,2.096c-1.244,0.266-2.228-0.519-3.074-1.286c-0.199-0.175-0.652-0.743-0.876-0.459
+				c-0.109,0.525,0.356,1.202,0.054,1.697c-0.846,0.544-1.552,1.329-2.331,1.981c-2.518,1.806-1.564,3.599-3.249,5.942
+				c0.706,2.651,1.902,5.242,2.983,7.784c1.298,2.464,2.536,4.946,3.962,7.337c0.93,1.455,0.568,2.059,2.138,0.676
+				c0.405-0.06,1.002-0.435,1.304,0.054c0.29,0.598,0.67,1.214,0.833,1.848c-0.707,0.477-1.691,0.405-2.512,0.574
+				c-0.604,0.066-1.31,0.314-1.83,0.006c-1.504-1.6-2.361-3.587-3.684-5.302c-2.5-3.4-5.145-6.715-7.138-10.472
+				c-0.224-0.604-0.978-1.19-0.513-1.896c0.574-1.184,0.664-2.542,0.26-3.786c-0.197,0.472-0.626,1.303-1.504,1.908
+				c-1.099,0.757-2.269,0.727-2.971,0.709c-3.681-0.095-7.799-3.408-8.452-3.942c-0.369-0.431-0.962-0.991-1.826-1.386
+				c-0.57-0.261-1.434-0.656-2.461-0.403c-0.594,0.146-1.019,0.454-1.262,0.665c-1.539,1.396-3.077,2.792-4.616,4.187
+				c-0.135,0.286-0.345,0.709-0.634,1.203c-1.667,2.845-3.622,4.031-5.586,5.9c-1.018,0.969-2.368,2.434-3.702,4.541
+				c-0.719,8.322-0.543,3.032,2.011,7.289c0.423,1.069-1.679,0.574-2.289,0.707c-1.129,0.139-1.661-1.28-2.603-1.751
+				c-0.284-2.144,0-4.499,0.012-6.673c-0.109-0.694-0.133-1.884-0.012-2.567c1.135-0.839,2.325-1.631,3.321-2.651
+				c4.3-3.823,4.427-9.554,4.541-14.856c-2.265,0.858-6.262,1.999-11.208,1.492c-2.579-0.26-4.734-0.906-6.371-1.54
+				c7.941,1.606,13.34,0.386,16.903-1.159c4.203-1.83,6.202-4.27,10.248-3.871c3.062,0.308,4.366,1.951,8.926,2.657
+				c2.542,0.386,4.674,0.272,6.033,0.121c0.972-0.079,1.788-0.858,2.772-0.803c2.742,1.075,6.287,0.743,8.539-1.286
+				c0.791-0.719,1.383-1.244,2.585-1.769c2.216-0.972,4.535-0.592,6.19-0.103c0.03,0.127,0.054,0.302-0.036,0.459
+				c-0.103,0.193-0.29,0.205-0.314,0.308c-0.079,0.302,1.099,0.779,1.099,0.779C256.422,87.524,257.69,87.977,259.682,88.454z"/>
+			<path d="M259.333,88.357c-0.366,1.705-1.484,3.506-3.239,4.04c-0.899,0.273-1.536-0.117-2.374-0.375
+				c-0.642-0.197-1.371-0.289-1.744,0.389c-0.133,0.242-0.162,0.498-0.147,0.768c0.006,0.111,0.051,0.236,0.046,0.345
+				c-0.02,0.44-0.263,0.572-0.708,0.494c-0.94-0.165-1.598-0.9-2.278-1.499c-0.287-0.253-0.76-0.533-1.082-0.162
+				c-0.534,0.616,0.437,1.375-0.358,1.987c-0.805,0.62-1.542,1.343-2.318,2c-0.582,0.493-1.04,1.098-1.34,1.8
+				c-0.242,0.566-0.381,1.165-0.555,1.754c-0.099,0.336-0.207,0.671-0.348,0.993c-0.177,0.406-0.594,0.832-0.701,1.246
+				c-0.086,0.332,0.179,0.835,0.276,1.15c0.155,0.502,0.325,1,0.505,1.494c0.373,1.026,0.79,2.034,1.217,3.038
+				c0.867,2.04,1.852,3.99,2.888,5.95c0.582,1.101,1.176,2.196,1.803,3.272c0.26,0.446,0.525,0.885,0.764,1.343
+				c0.1,0.193,0.193,0.424,0.355,0.577c0.388,0.364,0.816,0.164,1.193-0.106c0.302-0.216,0.629-0.622,1.038-0.613
+				c0.663,0.014,1.035,1.298,1.181,1.788c0.056-0.136,0.111-0.273,0.167-0.409c-0.58,0.341-1.217,0.369-1.868,0.451
+				c-0.495,0.063-1.156,0.3-1.643,0.23c-0.759-0.108-1.232-1.037-1.617-1.605c-0.289-0.427-0.561-0.865-0.832-1.303
+				c-1.299-2.097-2.821-4.029-4.28-6.016c-1.469-2-2.891-4.041-4.098-6.213c-0.235-0.423-0.461-0.847-0.701-1.267
+				c-0.361-0.633-0.009-1.071,0.18-1.688c0.326-1.067,0.289-2.187-0.027-3.25c-0.08-0.27-0.532-0.389-0.662-0.087
+				c-2.133,4.941-8.653,1.369-11.556-0.776c-1.376-1.016-2.465-2.373-4.296-2.575c-1.088-0.12-1.999,0.318-2.788,1.027
+				c-1.178,1.057-2.345,2.127-3.517,3.19c-0.466,0.423-0.861,0.74-1.145,1.297c-0.318,0.623-0.678,1.224-1.081,1.796
+				c-0.723,1.023-1.604,1.913-2.538,2.743c-1.701,1.512-3.368,2.962-4.763,4.776c-0.411,0.535-0.811,1.084-1.171,1.654
+				c-0.324,0.514-0.271,1.142-0.324,1.737c-0.078,0.871-0.168,1.741-0.225,2.613c-0.035,0.542-0.157,1.289,0.383,1.622
+				c0.218,0.135,0.428,0.155,0.641,0.29c0.487,0.308,0.859,0.821,1.161,1.3c0.156,0.247,0.292,0.325,0.053,0.469
+				c-0.133,0.08-0.412,0.037-0.566,0.038c-0.389,0.001-0.776-0.025-1.165-0.016c-1.12,0.027-1.603-1.181-2.504-1.688
+				c0.06,0.104,0.12,0.209,0.179,0.313c-0.179-1.481-0.124-2.967-0.059-4.453c0.032-0.731,0.116-1.489,0.072-2.22
+				c-0.036-0.588-0.108-1.16-0.087-1.752c0.015-0.408,0.034-0.535,0.323-0.815c0.246-0.238,0.584-0.422,0.859-0.626
+				c0.452-0.335,0.901-0.676,1.328-1.042c0.931-0.8,1.813-1.678,2.53-2.677c2.716-3.784,2.8-8.692,2.897-13.161
+				c0.005-0.219-0.238-0.432-0.459-0.349c-5.62,2.11-11.777,2.101-17.387-0.048c-0.064,0.233-0.128,0.466-0.193,0.699
+				c4.36,0.866,8.892,1.118,13.251,0.105c1.615-0.375,3.184-0.928,4.679-1.643c2.008-0.961,3.842-2.369,5.957-3.095
+				c1.923-0.66,3.922-0.483,5.801,0.224c1.737,0.654,3.384,1.427,5.212,1.819c2.255,0.484,4.597,0.605,6.892,0.393
+				c0.436-0.04,0.853-0.089,1.267-0.242c0.533-0.197,1.112-0.603,1.694-0.602c0.511,0.001,1.086,0.312,1.592,0.412
+				c0.503,0.099,1.015,0.16,1.527,0.18c2.375,0.091,4.466-0.724,6.23-2.282c2.321-2.05,5.197-2.316,8.093-1.482
+				c-0.089-0.116-0.177-0.233-0.266-0.349c0.064,0.516-0.608,0.631-0.2,1.173c0.259,0.344,0.768,0.535,1.152,0.696
+				c1.309,0.551,2.696,0.924,4.073,1.258c0.453,0.11,0.646-0.589,0.193-0.699c-1.258-0.306-2.509-0.653-3.719-1.118
+				c-0.319-0.123-0.578-0.288-0.912-0.429c-0.064-0.027-0.249-0.244-0.201-0.054c0.04,0.157,0.119-0.012,0.196-0.112
+				c0.164-0.211,0.174-0.462,0.142-0.715c-0.02-0.163-0.099-0.301-0.266-0.349c-2.229-0.642-4.575-0.758-6.718,0.252
+				c-0.957,0.451-1.699,1.105-2.493,1.786c-0.88,0.755-1.948,1.248-3.076,1.504c-1.126,0.255-2.32,0.274-3.455,0.063
+				c-0.507-0.094-0.976-0.281-1.472-0.408c-0.46-0.118-0.937,0.014-1.373,0.182c-0.489,0.188-0.951,0.455-1.471,0.553
+				c-0.515,0.098-1.066,0.108-1.589,0.132c-1.142,0.054-2.289,0.023-3.427-0.092c-2.242-0.227-4.315-0.872-6.381-1.74
+				c-1.601-0.672-3.217-1.187-4.978-1.093c-2.018,0.108-3.768,1.038-5.482,2.027c-1.772,1.023-3.559,1.985-5.51,2.622
+				c-4.773,1.558-9.897,1.394-14.772,0.425c-0.462-0.092-0.626,0.533-0.193,0.699c5.716,2.19,12.045,2.198,17.772,0.048
+				c-0.153-0.116-0.306-0.233-0.459-0.349c-0.073,3.348-0.122,6.804-1.307,9.982c-0.637,1.708-1.638,3.198-2.952,4.457
+				c-0.743,0.713-1.52,1.364-2.352,1.974c-0.327,0.239-0.82,0.47-1.073,0.781c-0.178,0.22-0.201,0.406-0.228,0.692
+				c-0.077,0.83,0.053,1.636,0.058,2.46c0.006,1.119-0.094,2.239-0.123,3.357c-0.025,0.959-0.059,1.958,0.097,2.909
+				c0.092,0.559,0.776,0.891,1.169,1.303c0.385,0.404,0.807,0.82,1.378,0.927c0.469,0.088,1.058,0.01,1.538,0.018
+				c0.722,0.012,1.904-0.138,1.535-1.165c-0.251-0.696-0.957-1.5-1.569-1.92c-0.158-0.109-0.324-0.191-0.5-0.265
+				c-0.136-0.057-0.271-0.111-0.247-0.086c-0.014-0.015-0.043-0.047-0.045-0.218c-0.005-0.341,0.016-0.679,0.041-1.019
+				c0.043-0.572,0.097-1.144,0.148-1.716c0.042-0.469,0.056-0.95,0.126-1.416c0.093-0.618,0.437-1.053,0.798-1.558
+				c1-1.399,2.155-2.674,3.435-3.822c1.25-1.121,2.577-2.159,3.659-3.453c0.578-0.691,1.093-1.434,1.533-2.219
+				c0.209-0.372,0.363-0.776,0.659-1.088c0.404-0.427,0.883-0.801,1.319-1.196c0.806-0.731,1.612-1.462,2.418-2.193
+				c0.92-0.834,1.757-1.479,3.083-1.132c1.414,0.37,2.287,1.437,3.4,2.274c1.241,0.933,2.572,1.77,3.99,2.408
+				c2.967,1.335,7.168,1.822,8.72-1.772c-0.221-0.029-0.441-0.058-0.662-0.087c0.23,0.773,0.307,1.565,0.153,2.363
+				c-0.114,0.588-0.517,1.118-0.568,1.702c-0.034,0.385,0.148,0.727,0.336,1.047c0.315,0.536,0.596,1.088,0.905,1.629
+				c1.389,2.438,3.042,4.711,4.714,6.959c0.835,1.122,1.711,2.224,2.493,3.384c0.721,1.068,1.339,2.205,2.094,3.251
+				c0.311,0.431,0.673,1.043,1.116,1.34c0.374,0.25,0.889,0.211,1.305,0.156c1.102-0.146,2.425-0.161,3.402-0.735
+				c0.136-0.08,0.212-0.256,0.167-0.409c-0.156-0.522-0.392-0.999-0.64-1.483c-0.212-0.413-0.379-0.8-0.885-0.866
+				c-0.315-0.041-0.774,0.062-1.058,0.194c-0.214,0.099-0.84,0.837-1.015,0.767c-0.18-0.071-0.401-0.746-0.489-0.902
+				c-0.353-0.628-0.734-1.241-1.087-1.87c-0.679-1.212-1.325-2.442-1.966-3.674c-1.36-2.611-2.585-5.302-3.537-8.092
+				c-0.167-0.491-0.594-1.302-0.378-1.792c0.198-0.447,0.475-0.852,0.65-1.316c0.324-0.857,0.45-1.789,0.863-2.612
+				c0.585-1.165,1.85-1.999,2.81-2.846c0.383-0.337,1.015-0.592,1.167-1.109c0.158-0.541-0.166-1.081-0.116-1.622
+				c-0.06,0.104-0.12,0.209-0.179,0.313c0.013-0.009,1.442,1.223,1.599,1.32c0.599,0.369,1.309,0.609,2.019,0.502
+				c0.593-0.09,0.788-0.602,0.747-1.157c-0.028-0.385-0.217-0.883,0.306-0.984c0.357-0.068,0.851,0.199,1.176,0.326
+				c2.919,1.138,5.374-1.754,5.938-4.385C260.129,88.095,259.431,87.901,259.333,88.357z"/>
+		</g>
+	</g>
+	<g>
+		<path d="M136.041,78.614c-0.093,4.044-1.199,9.031-4.013,13.708c-1.86,3.092-2.427,3.658,3.499,1.333
+			c-0.03,0.251-0.457,0.533-0.617,0.644c-4.904,2.718-7.325,7.033-9.445,12.054c0,0-1.333,3.788-1.333,3.788
+			c-0.085,0.241,0.385,0.558,0.604,0.618c-0.346,0.515-0.7,1.091-1.043,1.73c-0.323,0.602-0.597,1.185-0.829,1.736
+			c-0.133,0.315-0.021,0.76,0.255,0.963c2.147,1.581,6.558,1.192,9.512,1.066c0.333-0.014,2.006-0.099,4.165-0.313
+			c0.681-0.067,1.326,0.062,1.649-0.179c0.299-0.223,0.382-1,0.328-1.195c-0.816-2.959-5.101,0.028-6.777-3.292
+			c0.236,0.009,0.643-0.084,0.663-0.334c0.191-3.081,2.107-5.887,3.419-8.602c6.531-9.251,6.838-7.566,9.954-19.322
+			c1.595,2.358,4.074,4.239,5.424,6.723c0,0,1.748,3.731,1.748,3.731l1.521,4.586c0.736,2.306,1.609,6.994,3.349,8.786
+			c0.95-0.401,0.152-4.351,0.676-5.527c1.265,2.752,0.581,5.559,1.595,8.337c0,0,1.137,3.972,1.137,3.972
+			c0.075,0.262,0.744,0.318,1.066,0.16c0.136,0.547,0.124,1.329,0.096,2.252c1.961,0.194,3.686-0.012,5.647,0.182
+			c0.834,0.077,1.812-0.012,2.647,0.054c0.026-0.062,0.139-0.027,0.296-0.007c2.062-1.046,7.221-3.352,5.666-5.505
+			c-0.098-0.135-0.249-0.233-0.413-0.263c-0.612-0.114-1.197,0.088-1.75,0.263c-2.158,0.514-5.372,0.407-4.73-0.846
+			c-2.41-4.081-4.71-8.922-5.944-13.504c-0.254-1.26,0.362-2.723-0.066-3.401c-1.245-1.808-2.305-5.394-3.092-7.456
+			c0,0-3.205-7.341-3.205-7.341c-0.36-0.724-1.275-1.164-1.894-1.408c-0.296-0.117-0.273-0.265-0.022-0.221l3.713,0.357
+			c0.264,0.025,0.827-0.191,0.631-0.513l-2.472-4.062c-0.721-1.185-1.406-2.293-1.919-3.586c-0.211-0.361,0.663-0.695,0.84-0.899
+			c0.235,0.326,0.7,1.732,1.17,1.773c0.31,0.026,0.716-0.635,1.325-0.534c-0.543,1.206,0.848,2.772,1.355,3.716
+			c0.926,1.539,1.78,3.021,2.837,4.469l3.004,4.115c0.548,1.262,0.869,1.157,2.113,1.085c2.058,3.679,4.33,8.162,6.726,11.584
+			c0.5,0.093,1.17-0.23,1.492-0.588c-2.203-4.308-5.51-9.16-7.316-13.685c-1.264-2.745-4.197-8.744-5.563-11.494
+			c-0.616-0.867-1.278-2.913-2.416-3.258c-0.055-1.663,0.446-3.503-2.202-1.638c-0.364-0.315-1.025-2.568-1.928-2.226
+			c-0.88,0.444,0.193,2.258-0.235,2.821c-0.44,0.579-0.962-0.095-1.465-0.63c-0.749-0.769-1.512-1.722-2.858-1.246
+			c0,0-4.721,1.894-4.721,1.894c0.984-4.578,7.536-1.852,7.775-5.065c0.145-2.079,0.371-6.496,0.347-8.54
+			c0.025-1.668-1.869-1.7-2.116-2.503c-0.295-0.957,2.156-2.512,0.671-3.964c-3.764-3.82,2.833,0.181,3.351-3.073
+			c0.114-0.485-0.269-2.361,0.593-2.382c1.812-0.554-0.044-2.538,0.456-3.436c0.796-0.966,5.416-0.981,6.559-1.352
+			c6.383-1.856-10.645-1.965-11.4-2.045c-0.651-0.553,3.252-0.755,2.831-1.692c-0.45-1-0.526-3.655-1.618-4.197
+			c-1.394-0.424-5.202,0.214-7.069,0.861c-1.675,0.58-0.882,2.401-1.945,5.174c-0.538,1.753-6.562,2.798-7.286,4.148
+			c0.527,0.724,6.236-0.355,7.033-0.273c0.377-0.013,0.855,0.419,1.124,0.749c-0.837,0.748-2.577,1.515-3.214,2.455
+			c1.19,1.334,2.758,1.274,2.836,1.638c0.22,1.023,0.778,1.634,1.552,2.415c-0.693-0.083-4.337-2.273-4.912-1.427
+			c-1.593,1.555-4.233,3.998-5.65,5.723c-1.408,1.863-8.387,8.947-4.793,11.636c1.941,1.452,8.31,0.905,15.169-1.377
+			c-5.924,6.874-14.038,2.135-21.14,2.718c-0.495,0.041-0.918,0.386-1.049,0.864c-0.28,1.023,0.073,2.649-0.033,3.352
+			c0,0-0.243,1.834-0.243,1.834c-0.264,2.446,3.732,1.082,4.916,0.84c1.21-0.247,4.241-0.764,5.701-0.034
+			c0.304,0.152,0.177,0.374-0.036,0.374l-1.394,0.048c0.249,3.815-2.356,7.424-4,10.553
+			C130.099,79.604,136.041,78.614,136.041,78.614z"/>
+	</g>
+	<g>
+		<path d="M91.547,115.268c-0.036,0.051-0.091,0.085-0.154,0.109c0.328,0.061,0.787,0.147,1.115,0.209
+			c2.143,0.402,4.31,0.808,6.453,1.21l-0.226-0.049c1.073-0.857,5.817-2.05,4.153-4.166c-0.861-0.883-3.345,0.563-5.734-0.023
+			c-0.557-0.078,0.73-0.526,0.345-0.895c-0.733-0.522-2.539-3.895-3.018-4.693l-1.654-4.013c-0.474-1.48-0.896-4.374-1.63-5.714
+			c-0.943-1.438-4.026-6.269-5.087-7.528l1.465,0.093c1.746-0.241,0.776-4.507,0.673-5.918c1.229,1.209,3.151,3.134,4.369,4.679
+			c0.439,0.557,1.074,0.94,1.781,0.998c2.49,0.206,3.306-2.507,0.547-4.362c-1.067-0.673-0.789-2.647-1.797-3.707
+			c-0.765-0.688-1.499-1.53-1.821-2.524c-0.181-0.559-0.342-1.123-0.531-1.68c-0.898-2.648-0.558-5.834-2.837-7.712
+			c1.92-0.13,2.099-1.927,0.446-2.607c-1.02-0.401-0.982-1.729-0.66-1.899c0.189-0.099,0.913,0.191,1.775,0.335
+			c1.003,0.167,2.005-0.198,2.714-0.926c0.689-0.708,1.186-1.529,1.235-2.522c1.386-0.729-0.015-1.568,0.22-3.359
+			c0.235-0.175,4.946-0.491,4.717-1.137c0.08-1.046-2.527-0.701-4.084-1.892c-2.653-2.412-7.179-3.796-10.264-1.379
+			c-1.835,1.226-3.793,3.968-1.33,6.653c0.478,0.417,0.673,0.951,0.407,1.61c-2.083-1.188-3.514,2.466-1.447,3.292
+			c0.372,0.149,0.23,0.463-0.265,0.463l-1.361,0.032l0.011-2.876c0.005-1.237-0.251-2.463-0.765-3.588
+			c-1.456-3.185-3.908-6.465,0.111-10.6c-1.002-0.41-2.232,1.092-2.879,2.166c-1.57,2.605-1.404,5.053-0.113,7.503
+			c0.439,0.833,0.824,1.695,1.066,2.606c0.666,2.502,1.076,5.346-0.778,7.337c-0.148-0.622,0.473-4.214-0.286-4.475
+			c-0.341-0.062-0.66-0.121-0.653-0.591c0.012-0.828-0.877-0.18-1.764-0.832c-0.348-0.076-0.678,0.719-0.675,0.984
+			c-0.491-0.049-0.668-0.581-0.877-0.69c-0.527-0.015-0.544,0.514-0.508,0.875c0.243,2.174,0.519,4.697,0.576,7.156
+			c0.069,2.988-0.662,5.945-2.089,8.572c-1.142,2.102-2.482,4.347-3.425,5.674c-0.468,0.733,0.161,0.953,0.028,1.806
+			c-0.241,2.028,3.865,2.602,4.5,0.5c1.394,1.081,3.419,1.433,5.145,1.479l-1.042,1.199l-0.796,1.842l-1.994,4.31
+			c-0.081,0.347-1.651,2.234-1.143,2.58c0.277,0.232,0.832,0.145,1.111,0.494c-1.145,0.792-3.557,2.554-4.567,3.479
+			c-1.992,1.384-3.103,3.636-5.04,4.997c-0.095,0.28,0.115,0.742-0.13,1.024c-0.33,0.276-0.793,0.67-1.34,1.161
+			c-0.394,0.353-0.452,0.416-0.499,0.515c-0.391,0.827,0.751,2.419,1.443,2.913c1.451,1.037,2.995,2.017,4.446,3.054
+			c5.051,0.422,6.224-0.022,6.355-0.509c0.147-0.544-0.945-1.367-1.019-1.422c-1.126-0.835-2.058-0.435-2.897-1.207
+			c-0.282-0.259-0.636-0.727-0.783-1.616c1.032-0.047,0.337-0.863,0.659-1.432c0.945-0.916,3.215-3.093,4.197-3.91
+			c3.074-2.913,7.364-5.101,8.488-9.504l3.168,5.53c1.312,1.846,1.174,4.217,2.398,6.119c0.808,1.696,2.76,4.462,2.987,6.26
+			L91.547,115.268z M72.002,86.816c1.123-2.562,3.272-6.984,5.249-9.611l-0.101,1.468c-0.017,0.242,0.206,0.444,0.44,0.381
+			c1.092-0.293,3.51-2.119,3.953-2.245L72.002,86.816z"/>
+		<path d="M109.766,119.342h0.066c-0.047-0.017-0.101-0.034-0.17-0.052L109.766,119.342z"/>
+	</g>
+	<path d="M32.267,118.804c77.716-7.199,155.432-4.5,233.147,2.7
+		c-2.141,2.359-4.527,4.651-7.149,6.864c-85.172-8.56-150.766-9.084-213.99,2.064C39.593,126.773,35.572,122.879,32.267,118.804z"/>
+	<path d="M252.495,132.843
+		c-3.16,2.256-6.573,4.406-10.218,6.438c-58.898-5.919-103.559,6.715-147.28,14.424c-11.512-2.945-22.15-6.798-31.565-11.434
+		C119.359,132.41,177.155,125.271,252.495,132.843z"/>
+	<path d="M233.275,143.837
+		c-14.793,6.798-32.243,11.697-51.042,14.328s-38.455,2.927-57.495,0.865C157.117,153.321,189.656,139.454,233.275,143.837z"/>
+	<path fill-rule="evenodd" clip-rule="evenodd" d="M0,90.921C0,40.707,67.157,0,150,0s150,40.707,150,90.921
+		s-67.157,90.921-150,90.921S0,141.135,0,90.921z M9.058,90.921C9.058,45.709,72.16,9.058,150,9.058s140.942,36.651,140.942,81.863
+		S227.84,172.783,150,172.783S9.058,136.132,9.058,90.921z"/>
+</g>
+</g>
+</g><g transform="translate(361.8660,18.7516)">
+<g>
+	<g>
+		<path d="M3.024,39.15V0.378h23.544v5.184H8.964v12.637h15.012v5.184H8.964V39.15H3.024z"/>
+		<path d="M28.565,24.678c0-8.478,5.778-14.688,13.662-14.688c8.532,0,14.202,6.912,13.23,16.2H34.127
+			c0.432,5.832,3.348,9.234,8.154,9.234c4.05,0,6.858-2.215,7.776-5.94h5.4C54.054,35.856,49.14,39.69,42.39,39.69
+			C34.127,39.69,28.565,33.696,28.565,24.678z M34.182,22.572H49.68c-0.27-5.292-3.132-8.479-7.56-8.479
+			C37.746,14.094,34.775,17.226,34.182,22.572z M39.258,7.668L44.658,0h6.426L45.09,7.668H39.258z"/>
+		<path d="M70.793,9.99c3.834,0,7.182,1.943,9.18,5.454V0.378h5.454V39.15h-5.076v-5.13c-2.052,3.618-5.508,5.67-9.558,5.67
+			c-7.722,0-12.69-6.264-12.69-14.851C58.103,16.146,63.071,9.99,70.793,9.99z M71.873,34.83c4.644,0,8.1-3.78,8.1-10.098
+			c0-6.427-3.564-9.937-8.1-9.937c-4.752,0-8.1,3.564-8.1,10.044C63.773,31.212,67.121,34.83,71.873,34.83z"/>
+		<path d="M90.395,24.678c0-8.478,5.778-14.688,13.662-14.688c8.532,0,14.202,6.912,13.23,16.2H95.957
+			c0.432,5.832,3.348,9.234,8.154,9.234c4.05,0,6.858-2.215,7.776-5.94h5.4c-1.404,6.372-6.318,10.206-13.068,10.206
+			C95.957,39.69,90.395,33.696,90.395,24.678z M96.011,22.572h15.498c-0.27-5.292-3.132-8.479-7.56-8.479
+			C99.575,14.094,96.604,17.226,96.011,22.572z M101.087,7.668l5.4-7.668h6.426l-5.994,7.668H101.087z"/>
+		<path d="M127.978,39.15h-5.454V10.53h5.076v6.048c1.998-3.942,6.318-6.426,11.016-6.426v5.67
+			c-6.156-0.324-10.638,2.376-10.638,8.694V39.15z"/>
+		<path d="M159.729,34.723c-1.782,3.186-4.968,4.968-9.18,4.968c-5.94,0-9.828-3.402-9.828-8.641c0-5.615,4.482-8.531,13.014-8.531
+			c1.674,0,3.024,0.054,5.346,0.323v-2.105c0-4.104-2.214-6.427-5.994-6.427c-3.996,0-6.426,2.376-6.588,6.372h-4.968
+			c0.27-6.426,4.86-10.691,11.556-10.691c7.074,0,11.178,3.996,11.178,10.8v18.36h-4.536V34.723z M151.629,35.803
+			c4.59,0,7.452-2.862,7.452-7.236v-2.322c-2.106-0.27-3.618-0.324-5.022-0.324c-5.454,0-8.154,1.62-8.154,4.969
+			C145.905,33.858,148.12,35.803,151.629,35.803z"/>
+		<path d="M186.892,38.664c-1.674,0.756-3.132,1.026-4.86,1.026c-5.292,0-8.964-2.862-8.964-9.181V15.174h-6.318V10.53h6.318V2.052
+			h5.454v8.479h8.64v4.644h-8.64v14.095c0,3.941,1.89,5.346,4.806,5.346c1.296,0,2.43-0.216,3.564-0.756V38.664z"/>
+		<path d="M194.505,7.506c-2.322,0-3.996-1.566-3.996-3.618c0-2.105,1.674-3.618,3.996-3.618c2.322,0,3.942,1.513,3.942,3.618
+			C198.447,5.939,196.827,7.506,194.505,7.506z M191.805,39.15V10.53h5.454v28.62H191.805z"/>
+		<path d="M202.227,24.84c0-8.478,5.94-14.85,14.04-14.85s14.041,6.372,14.041,14.85c0,8.479-5.94,14.851-14.041,14.851
+			S202.227,33.318,202.227,24.84z M224.691,24.84c0-6.264-3.726-9.99-8.424-9.99c-4.698,0-8.37,3.727-8.37,9.99
+			c0,6.265,3.672,10.045,8.37,10.045C220.965,34.885,224.691,31.104,224.691,24.84z"/>
+		<path d="M240.783,39.15h-5.454V10.53h5.076v4.752c1.944-3.187,5.184-5.292,9.126-5.292c5.886,0,9.774,3.779,9.774,10.638V39.15
+			h-5.454V22.464c0-4.914-2.16-7.668-6.21-7.668c-3.726,0-6.858,3.132-6.858,8.208V39.15z"/>
+		<path d="M12.96,59.777c3.024,0,5.616,1.08,7.884,3.24v-12.42h9.234V89.37h-8.478v-3.294c-2.376,2.484-5.238,3.834-8.64,3.834
+			C5.13,89.91,0,83.16,0,74.844C0,66.42,5.13,59.777,12.96,59.777z M15.174,81.594c2.862,0,5.562-2.214,5.562-6.804
+			c0-4.645-2.754-6.696-5.562-6.696s-5.562,2.106-5.562,6.75C9.612,79.38,12.366,81.594,15.174,81.594z"/>
+		<path d="M32.724,74.79c0-8.694,6.264-15.013,14.904-15.013c9.612,0,16.038,7.83,14.364,17.389h-19.71
+			c0.486,3.672,2.214,5.508,5.184,5.508c2.592,0,4.32-1.08,5.13-3.186h9.234c-1.782,6.642-6.912,10.368-14.148,10.368
+			C38.718,89.856,32.724,83.808,32.724,74.79z M42.39,71.388h9.72c-0.108-2.916-1.944-4.806-4.698-4.806
+			C44.658,66.582,43.038,68.147,42.39,71.388z"/>
+		<path d="M77.166,89.91c-8.748,0-13.5-4.104-14.094-10.8h8.856c0,2.43,2.214,3.996,5.4,3.996c2.106,0,3.996-0.486,3.996-1.998
+			c0-1.297-0.972-1.837-2.97-2.215l-5.724-1.025c-5.076-0.918-8.316-3.834-8.316-8.532c0-5.616,4.752-9.559,12.366-9.559
+			c7.614,0,12.906,4.051,13.446,10.53H81.27c-0.216-2.322-1.998-3.726-4.536-3.726c-2.16,0-3.564,0.594-3.564,1.89
+			c0,1.242,0.918,1.62,2.754,1.944l6.156,1.134c5.616,1.026,8.586,3.78,8.586,7.938C90.666,85.914,85.914,89.91,77.166,89.91z"/>
+		<path d="M101.789,69.93c0-11.34,8.694-20.143,19.71-20.143c10.638,0,18.847,7.074,20.088,17.335h-10.8
+			c-0.81-4.86-4.428-8.208-9.18-8.208c-5.724,0-9.342,4.428-9.342,11.016c0,6.643,3.618,11.124,9.342,11.124
+			c4.698,0,8.316-3.348,9.18-8.262h10.8c-1.296,10.368-9.45,17.388-20.088,17.388C110.483,90.18,101.789,81.324,101.789,69.93z"/>
+		<path d="M153.791,89.37h-9.234V50.598h9.234v12.852c2.106-2.268,4.212-3.672,7.884-3.672c5.724,0,9.774,3.834,9.774,10.908V89.37
+			h-9.234V73.764c0-3.672-1.296-5.67-4.104-5.67c-2.268,0-4.32,1.62-4.32,5.994V89.37z"/>
+		<path d="M192.671,86.562c-2.052,2.321-4.59,3.348-8.316,3.348c-6.048,0-10.098-3.618-10.098-9.126c0-5.67,4.59-8.748,12.906-8.748
+			c1.566,0,3.024,0.107,4.266,0.323v-1.403c0-2.538-1.458-3.942-4.05-3.942c-2.538,0-4.05,1.404-4.374,3.942h-8.316
+			c0.54-6.75,5.562-11.179,12.744-11.179c7.992,0,12.69,4.32,12.69,11.664V89.37h-7.452V86.562z M186.515,83.538
+			c3.078,0,4.914-1.458,4.914-3.834v-1.836c-1.404-0.271-2.484-0.378-3.672-0.378c-3.132,0-4.806,1.025-4.806,3.023
+			C182.951,82.404,184.247,83.538,186.515,83.538z"/>
+		<path d="M216.593,89.91c-8.748,0-13.5-4.104-14.094-10.8h8.856c0,2.43,2.214,3.996,5.4,3.996c2.106,0,3.996-0.486,3.996-1.998
+			c0-1.297-0.972-1.837-2.97-2.215l-5.724-1.025c-5.076-0.918-8.316-3.834-8.316-8.532c0-5.616,4.752-9.559,12.366-9.559
+			c7.614,0,12.906,4.051,13.446,10.53h-8.856c-0.216-2.322-1.998-3.726-4.536-3.726c-2.16,0-3.564,0.594-3.564,1.89
+			c0,1.242,0.918,1.62,2.754,1.944l6.156,1.134c5.616,1.026,8.586,3.78,8.586,7.938C230.093,85.914,225.341,89.91,216.593,89.91z"/>
+		<path d="M245.267,89.91c-8.748,0-13.5-4.104-14.094-10.8h8.856c0,2.43,2.214,3.996,5.4,3.996c2.106,0,3.996-0.486,3.996-1.998
+			c0-1.297-0.972-1.837-2.97-2.215l-5.724-1.025c-5.076-0.918-8.316-3.834-8.316-8.532c0-5.616,4.752-9.559,12.366-9.559
+			c7.614,0,12.906,4.051,13.446,10.53h-8.856c-0.216-2.322-1.998-3.726-4.536-3.726c-2.16,0-3.564,0.594-3.564,1.89
+			c0,1.242,0.918,1.62,2.754,1.944l6.156,1.134c5.616,1.026,8.586,3.78,8.586,7.938C258.767,85.914,254.015,89.91,245.267,89.91z"/>
+		<path d="M259.846,74.79c0-8.694,6.264-15.013,14.904-15.013c9.612,0,16.038,7.83,14.364,17.389h-19.71
+			c0.486,3.672,2.214,5.508,5.184,5.508c2.592,0,4.32-1.08,5.13-3.186h9.234c-1.782,6.642-6.912,10.368-14.148,10.368
+			C265.84,89.856,259.846,83.808,259.846,74.79z M269.512,71.388h9.72c-0.108-2.916-1.944-4.806-4.698-4.806
+			C271.78,66.582,270.16,68.147,269.512,71.388z"/>
+		<path d="M309.256,60.317h9.234V89.37h-8.478v-3.132c-1.62,2.16-4.698,3.672-8.1,3.672c-5.778,0-10.152-3.618-10.152-11.286V60.317
+			h9.234v16.578c0,3.187,1.566,4.753,4.158,4.753c1.836,0,4.104-1.458,4.104-4.753V60.317z"/>
+		<path d="M332.206,89.37h-9.234V60.317h8.478v5.13c2.214-3.401,6.804-5.346,11.448-5.346v9.612
+			c-6.534-0.648-10.692-0.162-10.692,6.264V89.37z"/>
+		<path d="M357.153,89.91c-8.748,0-13.5-4.104-14.094-10.8h8.856c0,2.43,2.214,3.996,5.4,3.996c2.106,0,3.996-0.486,3.996-1.998
+			c0-1.297-0.972-1.837-2.97-2.215l-5.724-1.025c-5.076-0.918-8.316-3.834-8.316-8.532c0-5.616,4.752-9.559,12.366-9.559
+			c7.614,0,12.906,4.051,13.446,10.53h-8.856c-0.216-2.322-1.998-3.726-4.536-3.726c-2.16,0-3.564,0.594-3.564,1.89
+			c0,1.242,0.918,1.62,2.754,1.944l6.156,1.134c5.616,1.026,8.586,3.78,8.586,7.938C370.653,85.914,365.901,89.91,357.153,89.91z"/>
+		<path d="M12.96,109.998c3.024,0,5.616,1.08,7.884,3.24v-12.42h9.234v38.772h-8.478v-3.294c-2.376,2.484-5.238,3.834-8.64,3.834
+			c-7.831,0-12.96-6.75-12.96-15.066C0,116.641,5.13,109.998,12.96,109.998z M15.174,131.814c2.862,0,5.562-2.214,5.562-6.804
+			c0-4.645-2.754-6.696-5.562-6.696s-5.562,2.106-5.562,6.75C9.612,129.601,12.366,131.814,15.174,131.814z"/>
+		<path d="M34.29,125.011c0-8.694,6.264-15.013,14.904-15.013c9.612,0,16.038,7.83,14.364,17.389h-19.71
+			c0.486,3.672,2.214,5.508,5.184,5.508c2.592,0,4.32-1.08,5.13-3.186h9.234c-1.782,6.642-6.912,10.368-14.148,10.368
+			C40.284,140.077,34.29,134.028,34.29,125.011z M43.956,121.608h9.72c-0.108-2.916-1.944-4.806-4.698-4.806
+			C46.224,116.803,44.604,118.368,43.956,121.608z"/>
+		<path d="M79.325,139.591v-38.772h9.342v38.772H79.325z"/>
+		<path d="M111.725,136.783c-2.052,2.321-4.59,3.348-8.316,3.348c-6.048,0-10.098-3.618-10.098-9.126
+			c0-5.67,4.59-8.748,12.906-8.748c1.566,0,3.024,0.107,4.266,0.323v-1.403c0-2.538-1.458-3.942-4.05-3.942
+			c-2.538,0-4.05,1.404-4.374,3.942h-8.316c0.54-6.75,5.562-11.179,12.744-11.179c7.992,0,12.69,4.32,12.69,11.664v17.929h-7.452
+			V136.783z M105.569,133.759c3.078,0,4.914-1.458,4.914-3.834v-1.836c-1.404-0.271-2.484-0.378-3.672-0.378
+			c-3.132,0-4.806,1.025-4.806,3.023C102.004,132.625,103.301,133.759,105.569,133.759z"/>
+		<path d="M146.23,117.234v22.356h-9.234v-38.772h12.042l9.774,26.298l9.72-26.298h12.042v38.772h-9.234v-22.626l-8.37,22.626
+			h-8.424L146.23,117.234z"/>
+		<path d="M204.388,136.783c-2.052,2.321-4.59,3.348-8.316,3.348c-6.048,0-10.098-3.618-10.098-9.126
+			c0-5.67,4.59-8.748,12.906-8.748c1.566,0,3.024,0.107,4.266,0.323v-1.403c0-2.538-1.458-3.942-4.05-3.942
+			c-2.538,0-4.05,1.404-4.374,3.942h-8.316c0.54-6.75,5.562-11.179,12.744-11.179c7.992,0,12.69,4.32,12.69,11.664v17.929h-7.452
+			V136.783z M198.232,133.759c3.078,0,4.914-1.458,4.914-3.834v-1.836c-1.404-0.271-2.484-0.378-3.672-0.378
+			c-3.132,0-4.806,1.025-4.806,3.023C194.668,132.625,195.964,133.759,198.232,133.759z"/>
+		<path d="M230.632,150.013h-10.098l4.05-10.746l-11.34-28.729h10.044l6.264,17.982l5.616-17.982h9.288L230.632,150.013z"/>
+		<path d="M244.294,125.011c0-8.694,6.264-15.013,14.904-15.013c9.612,0,16.038,7.83,14.364,17.389h-19.71
+			c0.486,3.672,2.214,5.508,5.184,5.508c2.592,0,4.32-1.08,5.13-3.186h9.234c-1.782,6.642-6.912,10.368-14.148,10.368
+			C250.289,140.077,244.294,134.028,244.294,125.011z M253.96,121.608h9.72c-0.108-2.916-1.944-4.806-4.698-4.806
+			C256.229,116.803,254.608,118.368,253.96,121.608z"/>
+		<path d="M287.278,139.591h-9.234v-29.053h8.478v3.511c2.268-2.538,4.968-4.051,8.64-4.051c5.724,0,9.774,3.834,9.774,10.908
+			v18.685h-9.234v-15.606c0-3.672-1.296-5.67-4.104-5.67c-2.268,0-4.32,1.62-4.32,5.994V139.591z"/>
+		<path d="M319.948,139.591h-9.234v-29.053h8.478v3.511c2.268-2.538,4.968-4.051,8.64-4.051c5.724,0,9.774,3.834,9.774,10.908
+			v18.685h-9.234v-15.606c0-3.672-1.296-5.67-4.104-5.67c-2.268,0-4.32,1.62-4.32,5.994V139.591z"/>
+		<path d="M341.547,125.011c0-8.694,6.264-15.013,14.904-15.013c9.612,0,16.038,7.83,14.364,17.389h-19.71
+			c0.486,3.672,2.214,5.508,5.184,5.508c2.592,0,4.32-1.08,5.13-3.186h9.234c-1.782,6.642-6.912,10.368-14.148,10.368
+			C347.542,140.077,341.547,134.028,341.547,125.011z M351.213,121.608h9.72c-0.108-2.916-1.944-4.806-4.698-4.806
+			C353.481,116.803,351.861,118.368,351.213,121.608z"/>
+	</g>
+</g>
+</g></g></svg></a>
+    <nav class="rubriques" id="rubriques" aria-label="Navigation principale"></nav>
+  </div></div>
+  <div class="mega" id="mega" aria-hidden="true"></div>
+  <div class="pont" id="pont" aria-hidden="true"></div>
+</header>
+<div class="voile" id="voile"></div>
+
+<main id="contenu">
+  <section class="hero" id="hero" data-variante="e" data-tuiles="mousse">
+    <span class="repere">◹ Photo</span>
+    <div class="contenu container">
+      <h1 class="serif"><span class="ligne l1">La chasse en Mayenne,</span><br><span class="ligne l2">gérée, encadrée, <span class="accent">partagée.</span></span></h1>
+      <div class="acces-rapides">
+        <ul class="groupe-acces chasseurs">
+          <li><a class="acces" href="#"><svg class="picto" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M22 52C22.5304 52 23.039 52.2109 23.4141 52.5859C23.7891 52.961 24 53.4696 24 54V56.1699C24.0002 56.4338 23.9479 56.6957 23.8467 56.9395C23.7455 57.1829 23.5971 57.4039 23.4102 57.5898L21.5898 59.4102C21.4039 59.5971 21.1829 59.7455 20.9395 59.8467C20.6957 59.9479 20.4338 60.0002 20.1699 60H15.8301C15.5662 60.0002 15.3043 59.9479 15.0606 59.8467C14.8171 59.7455 14.5961 59.5971 14.4102 59.4102L12.5898 57.5898C12.4029 57.4039 12.2546 57.1829 12.1533 56.9395C12.0521 56.6957 11.9998 56.4338 12 56.1699V54C12 53.4696 12.2109 52.961 12.5859 52.5859C12.961 52.2109 13.4696 52 14 52H22Z"/><path fill="currentColor" d="M21.1699 24C21.4338 23.9998 21.6957 24.0521 21.9395 24.1533C22.1829 24.2545 22.4039 24.4029 22.5898 24.5898L27.4102 29.4102C27.5971 29.5961 27.7455 29.8171 27.8467 30.0605C27.9479 30.3043 28.0002 30.5662 28 30.8301V40.4697C28.0007 40.8166 27.9113 41.1581 27.7402 41.46L24.5801 46.9902C24.4052 47.2971 24.1521 47.5521 23.8467 47.7295C23.541 47.9069 23.1933 48.0004 22.8398 48H13.1602C12.8068 48.0004 12.459 47.9069 12.1533 47.7295C11.8479 47.5521 11.5948 47.2971 11.4199 46.9902L8.25977 41.46C8.08874 41.1581 7.99933 40.8166 8 40.4697V30.8301C7.99979 30.5662 8.05206 30.3043 8.15332 30.0605C8.25455 29.8171 8.40288 29.5961 8.58985 29.4102L13.4102 24.5898C13.5962 24.4027 13.8179 24.2546 14.0615 24.1533C14.3051 24.0521 14.5663 23.9998 14.8301 24H21.1699Z"/><path fill="currentColor" d="M50 32C50.5304 32 51.039 32.2109 51.4141 32.5859C51.7891 32.961 52 33.4696 52 34V36.1699C52.0002 36.4338 51.9479 36.6957 51.8467 36.9395C51.7455 37.1829 51.5971 37.4039 51.4102 37.5898L49.5898 39.4102C49.4039 39.5971 49.1829 39.7455 48.9395 39.8467C48.6957 39.9479 48.4338 40.0002 48.1699 40H43.8301C43.5662 40.0002 43.3043 39.9479 43.0606 39.8467C42.8171 39.7455 42.5961 39.5971 42.4102 39.4102L40.5898 37.5898C40.4029 37.4039 40.2546 37.1829 40.1533 36.9395C40.0521 36.6957 39.9998 36.4338 40 36.1699V34C40 33.4696 40.2109 32.961 40.5859 32.5859C40.961 32.2109 41.4696 32 42 32H50Z"/><path fill="currentColor" d="M49.1699 4C49.4338 3.99979 49.6957 4.05206 49.9395 4.15332C50.1829 4.25455 50.4039 4.40288 50.5898 4.58984L55.4102 9.41016C55.5971 9.59606 55.7455 9.8171 55.8467 10.0605C55.9479 10.3043 56.0002 10.5662 56 10.8301V20.4697C56.0007 20.8166 55.9113 21.1581 55.7402 21.46L52.5801 26.9902C52.4052 27.2971 52.1521 27.5521 51.8467 27.7295C51.541 27.9069 51.1933 28.0004 50.8398 28H41.1602C40.8068 28.0004 40.459 27.9069 40.1533 27.7295C39.8479 27.5521 39.5948 27.2971 39.4199 26.9902L36.2598 21.46C36.0887 21.1581 35.9993 20.8166 36 20.4697V10.8301C35.9998 10.5662 36.0521 10.3043 36.1533 10.0605C36.2546 9.8171 36.4029 9.59605 36.5898 9.41016L41.4102 4.58984C41.5962 4.40275 41.8179 4.25455 42.0615 4.15332C42.3051 4.05215 42.5663 3.99979 42.8301 4H49.1699Z"/></svg><span><strong><span class="trait">Devenir chasseur pas&nbsp;à&nbsp;pas</span></strong><span class="desc">Cinq étapes jusqu’à votre premier territoire.</span></span></a></li>
+          <li><a class="acces" href="#"><svg class="picto" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M49.1699 12C49.4338 11.9998 49.6957 12.0521 49.9395 12.1533C50.1829 12.2545 50.4039 12.4029 50.5898 12.5898L59.4102 21.4102C59.5971 21.5961 59.7455 21.8171 59.8467 22.0605C59.9479 22.3043 60.0002 22.5662 60 22.8301V50C60 50.5304 59.7891 51.039 59.4141 51.4141C59.039 51.7891 58.5304 52 58 52H6C5.46957 52 4.96101 51.7891 4.58594 51.4141C4.21087 51.039 4 50.5304 4 50V14C4 13.4696 4.21086 12.961 4.58594 12.5859C4.96101 12.2109 5.46957 12 6 12H49.1699ZM50.7002 25.1143C50.5682 25.1143 50.4373 25.1406 50.3154 25.1914C50.1936 25.2422 50.0832 25.3165 49.9902 25.4102L38.71 36.6904C38.6171 36.784 38.5065 36.8585 38.3848 36.9092C38.2629 36.9599 38.132 36.9863 38 36.9863C37.868 36.9863 37.7371 36.9599 37.6152 36.9092C37.4935 36.8584 37.3829 36.784 37.29 36.6904L33.5098 32.9102C33.4168 32.8165 33.3064 32.7422 33.1846 32.6914C33.0627 32.6406 32.9318 32.6143 32.7998 32.6143C32.6679 32.6143 32.5368 32.6407 32.415 32.6914C32.2934 32.7422 32.1827 32.8165 32.0898 32.9102L28.9102 36.0898C28.8165 36.1827 28.7422 36.2934 28.6914 36.415C28.6407 36.5368 28.6143 36.6679 28.6143 36.7998C28.6143 36.9318 28.6406 37.0627 28.6914 37.1846C28.7422 37.3064 28.8165 37.4168 28.9102 37.5098L37.29 45.8896C37.383 45.9834 37.4934 46.0586 37.6152 46.1094C37.7371 46.1601 37.868 46.1855 38 46.1855C38.132 46.1855 38.2629 46.1601 38.3848 46.1094C38.5066 46.0586 38.617 45.9834 38.71 45.8896L54.5898 30.0098C54.6835 29.9168 54.7578 29.8064 54.8086 29.6846C54.8594 29.5627 54.8857 29.4318 54.8857 29.2998C54.8857 29.1679 54.8593 29.0368 54.8086 28.915C54.7578 28.7934 54.6834 28.6827 54.5898 28.5898L51.4102 25.4102C51.3173 25.3165 51.2067 25.2422 51.085 25.1914C50.9631 25.1407 50.8322 25.1143 50.7002 25.1143ZM12 39C11.7348 39 11.4805 39.1054 11.293 39.293C11.1054 39.4805 11 39.7348 11 40V44C11 44.2652 11.1054 44.5195 11.293 44.707C11.4805 44.8946 11.7348 45 12 45H24C24.2652 45 24.5195 44.8946 24.707 44.707C24.8946 44.5195 25 44.2652 25 44V40C25 39.7348 24.8946 39.4805 24.707 39.293C24.5195 39.1054 24.2652 39 24 39H12ZM12 20C11.7348 20 11.4805 20.1054 11.293 20.293C11.1054 20.4805 11 20.7348 11 21V33C11 33.2652 11.1054 33.5195 11.293 33.707C11.4805 33.8946 11.7348 34 12 34H24C24.2652 34 24.5195 33.8946 24.707 33.707C24.8946 33.5195 25 33.2652 25 33V21C25 20.7348 24.8946 20.4805 24.707 20.293C24.5195 20.1054 24.2652 20 24 20H12Z" fill-rule="evenodd" clip-rule="evenodd"/></svg><span><strong><span class="trait">Valider son permis de chasser</span></strong><span class="desc">Validez votre permis pour la saison.</span></span></a></li>
+          <li><a class="acces" href="#"><svg class="picto" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M34.1699 4C34.4338 3.99979 34.6957 4.05206 34.9395 4.15332C35.1829 4.25455 35.4039 4.40288 35.5898 4.58984L45.4102 14.4102C45.5971 14.5961 45.7455 14.8171 45.8467 15.0605C45.9479 15.3043 46.0002 15.5662 46 15.8301V30.9639L38.749 38.2148C38.4212 38.5401 38.1611 38.9272 37.9834 39.3535C37.8279 39.7269 37.7377 40.1243 37.7178 40.5273L37.7139 40.7002L37.7178 40.873C37.7285 41.0889 37.7603 41.303 37.8105 41.5127C37.5454 41.4494 37.2738 41.4141 37 41.4141C36.5382 41.4141 36.0806 41.506 35.6543 41.6836C35.231 41.86 34.8463 42.1178 34.5225 42.4424L29.9326 47.0322C29.4724 47.4909 29.1485 48.0688 28.998 48.7012V48.7031L26.9482 57.3428L26.9453 57.3555C26.8111 57.9343 26.8257 58.5381 26.9893 59.1094C27.0796 59.4249 27.2149 59.724 27.3877 60H10C9.46957 60 8.96101 59.7891 8.58594 59.4141C8.21087 59.039 8 58.5304 8 58V6C8 5.46957 8.21087 4.96101 8.58594 4.58594C8.96101 4.21087 9.46957 4 10 4H34.1699ZM16 33C15.7348 33 15.4805 33.1054 15.293 33.293C15.1054 33.4805 15 33.7348 15 34V38C15 38.2652 15.1054 38.5195 15.293 38.707C15.4805 38.8946 15.7348 39 16 39H26C26.2652 39 26.5195 38.8946 26.707 38.707C26.8946 38.5195 27 38.2652 27 38V34C27 33.7348 26.8946 33.4805 26.707 33.293C26.5195 33.1054 26.2652 33 26 33H16ZM16 21C15.7348 21 15.4805 21.1054 15.293 21.293C15.1054 21.4805 15 21.7348 15 22V26C15 26.2652 15.1054 26.5195 15.293 26.707C15.4805 26.8946 15.7348 27 16 27H32C32.2652 27 32.5195 26.8946 32.707 26.707C32.8946 26.5195 33 26.2652 33 26V22C33 21.7348 32.8946 21.4805 32.707 21.293C32.5195 21.1054 32.2652 21 32 21H16Z" fill-rule="evenodd" clip-rule="evenodd"/><path fill="currentColor" d="M46 58C46 58.5304 45.7891 59.039 45.4141 59.4141C45.039 59.7891 44.5304 60 44 60H37.6992L39.7979 59.502C40.4302 59.3515 41.0081 59.0267 41.4668 58.5664L41.4678 58.5674L46 54.0352V58Z"/><path fill="currentColor" d="M37 43.9141C37.132 43.9141 37.2629 43.9404 37.3848 43.9912C37.5065 44.042 37.617 44.1163 37.71 44.21L44.29 50.79C44.3837 50.8829 44.458 50.9935 44.5088 51.1152C44.5596 51.2371 44.5859 51.368 44.5859 51.5C44.5859 51.632 44.5596 51.7629 44.5088 51.8848C44.458 52.0065 44.3837 52.1171 44.29 52.21L39.7002 56.7998C39.5686 56.933 39.4018 57.027 39.2197 57.0703L30.5801 59.1201C30.4147 59.1584 30.2423 59.1541 30.0791 59.1074C29.9159 59.0607 29.7675 58.9726 29.6475 58.8525C29.5274 58.7325 29.4393 58.5841 29.3926 58.4209C29.3459 58.2577 29.3416 58.0852 29.3799 57.9199L31.4297 49.2803C31.473 49.0982 31.567 48.9314 31.7002 48.7998L36.29 44.21C36.3829 44.1163 36.4935 44.042 36.6152 43.9912C36.7371 43.9405 36.868 43.9141 37 43.9141Z"/><path fill="currentColor" d="M52 28.9141C52.132 28.9141 52.2629 28.9405 52.3848 28.9912C52.5065 29.042 52.6171 29.1163 52.71 29.21L59.29 35.79C59.3837 35.8829 59.458 35.9935 59.5088 36.1152C59.5596 36.2371 59.5859 36.368 59.5859 36.5C59.5859 36.632 59.5596 36.7629 59.5088 36.8848C59.458 37.0065 59.3837 37.1171 59.29 37.21L48.5098 47.9902C48.4169 48.0839 48.3063 48.1583 48.1846 48.209C48.0627 48.2598 47.9318 48.2861 47.7998 48.2861C47.6678 48.2861 47.5369 48.2597 47.415 48.209C47.2933 48.1582 47.1827 48.0839 47.0898 47.9902L40.5098 41.4102C40.4161 41.3173 40.3418 41.2067 40.291 41.085C40.2403 40.9632 40.2139 40.8321 40.2139 40.7002C40.2139 40.5682 40.2403 40.4373 40.291 40.3154C40.3417 40.1937 40.4161 40.0832 40.5098 39.9902L51.29 29.21C51.383 29.1163 51.4935 29.042 51.6152 28.9912C51.7371 28.9404 51.868 28.9141 52 28.9141Z"/></svg><span><strong><span class="trait">Déclarer des prélèvements</span></strong><span class="desc">Enregistrez vos prélèvements de la saison.</span></span></a></li>
+        </ul>
+        <ul class="groupe-acces agriculteurs">
+          <li><a class="acces" href="#"><svg class="picto" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M47.6143 26.8651C48.0019 26.789 48.4038 26.8295 48.7686 26.9813C49.1332 27.1332 49.445 27.39 49.6641 27.7186C49.8832 28.0475 50.0003 28.4348 50 28.83V34.1698C50.0002 34.4336 49.9479 34.6947 49.8467 34.9384C49.7454 35.1821 49.5973 35.4037 49.4102 35.5897L36.0898 48.91C35.9029 49.096 35.7545 49.3169 35.6533 49.5604C35.5521 49.8041 35.4998 50.066 35.5 50.33V58.9999C35.4999 59.5302 35.2891 60.0389 34.9141 60.4139C34.539 60.7889 34.0304 60.9999 33.5 60.9999H30.5C29.9696 60.9999 29.461 60.7889 29.0859 60.4139C28.7109 60.0389 28.5001 59.5302 28.5 58.9999V50.33C28.5002 50.066 28.4479 49.8041 28.3467 49.5604C28.2455 49.3169 28.0971 49.096 27.9102 48.91L14.5898 35.5897C14.4027 35.4037 14.2546 35.1821 14.1533 34.9384C14.0521 34.6947 13.9998 34.4336 14 34.1698V28.83C13.9997 28.4348 14.1168 28.0475 14.3359 27.7186C14.555 27.39 14.8668 27.1332 15.2314 26.9813C15.5962 26.8295 15.9981 26.789 16.3857 26.8651C16.7734 26.9413 17.1299 27.1315 17.4102 27.41L30.5898 40.5897C30.9646 40.9622 31.4716 41.1708 32 41.1708C32.5284 41.1708 33.0354 40.9622 33.4102 40.5897L46.5898 27.41C46.8701 27.1315 47.2266 26.9413 47.6143 26.8651Z"/><path fill="currentColor" d="M47.6143 10.8651C48.0019 10.789 48.4038 10.8295 48.7686 10.9813C49.1332 11.1332 49.445 11.39 49.6641 11.7186C49.8832 12.0475 50.0003 12.4348 50 12.83V18.1698C50.0002 18.4336 49.9479 18.6947 49.8467 18.9384C49.7454 19.1821 49.5973 19.4037 49.4102 19.5897L33.4102 35.5897C33.0354 35.9622 32.5284 36.1708 32 36.1708C31.4716 36.1708 30.9646 35.9622 30.5898 35.5897L14.5898 19.5897C14.4027 19.4037 14.2546 19.1821 14.1533 18.9384C14.0521 18.6947 13.9998 18.4336 14 18.1698V12.83C13.9997 12.4348 14.1168 12.0475 14.3359 11.7186C14.555 11.39 14.8668 11.1332 15.2314 10.9813C15.5962 10.8295 15.9981 10.789 16.3857 10.8651C16.7734 10.9413 17.1299 11.1315 17.4102 11.41L30.5898 24.5897C30.9646 24.9622 31.4716 25.1708 32 25.1708C32.5284 25.1708 33.0354 24.9622 33.4102 24.5897L46.5898 11.41C46.8701 11.1315 47.2266 10.9413 47.6143 10.8651Z"/><path fill="currentColor" d="M32 2.828C32.5284 2.828 33.0354 3.03753 33.4102 3.41003L37.9102 7.91003C38.0971 8.09597 38.2455 8.31694 38.3467 8.56042C38.4479 8.80414 38.5002 9.06604 38.5 9.32996V13.6698C38.5002 13.9336 38.4479 14.1947 38.3467 14.4384C38.2454 14.6821 38.0973 14.9037 37.9102 15.0897L33.4102 19.5897C33.0354 19.9622 32.5284 20.1708 32 20.1708C31.4716 20.1708 30.9646 19.9622 30.5898 19.5897L26.0898 15.0897C25.9027 14.9037 25.7546 14.6821 25.6533 14.4384C25.5521 14.1947 25.4998 13.9336 25.5 13.6698V9.32996C25.4998 9.06604 25.5521 8.80414 25.6533 8.56042C25.7545 8.31694 25.9029 8.09597 26.0898 7.91003L30.5898 3.41003C30.9646 3.03753 31.4716 2.828 32 2.828Z"/></svg><span><strong><span class="trait">Déclarer des dégâts de grand gibier</span></strong><span class="desc">Signalez un dégât sur vos cultures.</span></span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="alerte" id="alerte"><div class="container">
+      <span class="statut"><i></i>Alerte</span>
+      <p><a class="alerte-lien" href="#"><span class="trait">Influenza aviaire&nbsp;: mesures de biosécurité renforcées à compter du 1<sup>er</sup>&nbsp;octobre.</span></a></p>
+      <button class="fermer" type="button" aria-label="Masquer l’alerte"><svg width="24" height="24" aria-hidden="true"><use href="#i-fermer"/></svg></button>
+    </div></div>
+  </section>
+  <section class="sec actus" aria-labelledby="titre-actus"><div class="container">
+    <div class="tete-sec"><h2 id="titre-actus">Le Chasseur Mayennais et les actualités</h2><a class="bouton" href="#">Toutes les actualités</a></div>
+    <div class="actus-cartes">
+      <a class="carte-actu une" href="#"><span class="photo-cadre" aria-hidden="true"><img src="photos/actu-ouverture.jpg" alt=""></span><span class="texte"><span class="meta-ligne"><span class="meta">28.08.2026</span><span class="tag">Réglementation</span></span><strong><span class="trait">Ouverture générale 2026&nbsp;: toutes les dates par&nbsp;espèce</span></strong></span></a>
+      <a class="carte-actu" href="#"><span class="photo-cadre" aria-hidden="true"><img src="photos/actu-mag-212.jpg" alt=""></span><span class="texte"><span class="meta-ligne"><span class="meta">12.08.2026</span><span class="tag">La fédération</span></span><strong><span class="trait">Le Chasseur Mayennais n°&nbsp;212 vient de paraître</span></strong></span></a>
+      <a class="carte-actu" href="#"><span class="photo-cadre" aria-hidden="true"><img src="photos/actu-decennale.jpg" alt=""></span><span class="texte"><span class="meta-ligne"><span class="meta">03.07.2026</span><span class="tag">Se former</span></span><strong><span class="trait">Décennale de sécurité&nbsp;: ouvrez vos inscriptions</span></strong></span></a>
+    </div>
+    <div class="bref"><h3><span class="etiquette">En bref</span></h3>
+      <a class="breve" href="#"><span class="meta">24.08.2026</span><strong><span class="trait">Plan de chasse chevreuil&nbsp;: les attributions 2026-2027</span></strong></a>
+      <a class="breve" href="#"><span class="meta">11.06.2026</span><strong><span class="trait">Dégâts de sangliers&nbsp;: la procédure d’indemnisation change</span></strong></a>
+      <a class="breve" href="#"><span class="meta">02.06.2026</span><strong><span class="trait">J’aime la nature propre&nbsp;: le bilan de la collecte</span></strong></a>
+    </div>
+  </div></section>
+  <section class="sec agenda" aria-labelledby="titre-agenda"><div class="container">
+    <div class="tete-sec"><h2 id="titre-agenda">Agenda</h2><a class="bouton" href="#">Tout l’agenda</a></div>
+    <div class="frise"><div class="frise-trait" aria-hidden="true"></div>
+      <ul class="rdvs">
+        <li><a class="rdv" href="#"><span class="date"><span class="jour">14</span><span class="mois">octobre</span></span><strong><span class="trait">Formation à la&nbsp;sécurité</span></strong><span class="lieu">Lieu à préciser</span></a></li>
+        <li><a class="rdv" href="#"><span class="date"><span class="jour">21</span><span class="mois">octobre</span></span><strong><span class="trait">Réunion de secteur</span></strong><span class="lieu">Lieu à préciser</span></a></li>
+        <li><a class="rdv" href="#"><span class="date"><span class="jour">05</span><span class="mois">novembre</span></span><strong><span class="trait">Examen du permis de chasser</span></strong><span class="lieu">Lieu à préciser</span></a></li>
+        <li><a class="rdv" href="#"><span class="date"><span class="jour">18</span><span class="mois">novembre</span></span><strong><span class="trait">Assemblée générale</span></strong><span class="lieu">Lieu à préciser</span></a></li>
+      </ul></div>
+  </div></section>
+  <section class="sec plus" data-photos="vignettes" aria-labelledby="titre-plus"><div class="container">
+    <div class="plus-titre"><h2 id="titre-plus">Pour aller plus loin</h2></div>
+    <ul class="plus-liste">
+      <li><a class="ligne-plus" href="#"><span class="photo-cadre" aria-hidden="true"><img src="photos/plus-bocage.jpg" alt=""></span><span class="texte"><strong><span class="trait">Biodiversité et gestion du bocage</span></strong><span class="desc">Plantation de haies et entretien avec les agriculteurs.</span><span class="lire">En savoir plus</span></span></a></li>
+      <li><a class="ligne-plus" href="#"><span class="photo-cadre" aria-hidden="true"><img src="photos/plus-agribiodiv.jpg" alt=""></span><span class="texte"><strong><span class="trait">Éco-contribution Agribiodiv</span></strong><span class="desc">Des actions concrètes pour la faune et les milieux.</span><span class="lire">En savoir plus</span></span></a></li>
+      <li><a class="ligne-plus" href="#"><span class="photo-cadre" aria-hidden="true"><img src="photos/plus-faune.jpg" alt=""></span><span class="texte"><strong><span class="trait">Territoire de faune sauvage</span></strong><span class="desc">Un espace préservé, géré avec les chasseurs.</span><span class="lire">En savoir plus</span></span></a></li>
+      <li><a class="ligne-plus" href="#"><span class="photo-cadre" aria-hidden="true"><img src="photos/plus-nature-propre.jpg" alt=""></span><span class="texte"><strong><span class="trait">J’aime la nature propre</span></strong><span class="desc">Le bilan de la collecte de déchets en milieu naturel.</span><span class="lire">En savoir plus</span></span></a></li>
+    </ul>
+  </div></section>
+  <section class="sec chiffres" aria-labelledby="titre-chiffres"><div class="container">
+    <div class="bloc-photo"><span class="repere-photo" aria-hidden="true">◹ Photo</span>
+      <div class="encart"><h2 id="titre-chiffres">La chasse en Mayenne en quelques chiffres</h2>
+        <div class="encart-chiffres">
+          <div class="chiffre"><span class="vh">21,9 M€</span><span aria-hidden="true"><span class="nb" data-cible="21.9" data-decimales="1">21,9</span>&nbsp;<span class="unite">M€</span></span><span class="lib">de dépenses annuelles</span></div>
+          <div class="chiffre"><span class="vh">205</span><span aria-hidden="true"><span class="nb" data-cible="205" data-decimales="0">205</span></span><span class="lib">emplois soutenus</span></div>
+          <div class="chiffre"><span class="vh">16,6 j</span><span aria-hidden="true"><span class="nb" data-cible="16.6" data-decimales="1">16,6</span>&nbsp;<span class="unite">j</span></span><span class="lib">de bénévolat par chasseur</span></div>
+        </div>
+        <div class="encart-pied"><span class="meta">Source et année à préciser</span><a class="bouton" href="#">Voir la chasse en chiffres</a></div>
+      </div></div>
+  </div></section>
+</main>
+<footer class="pied"><div class="container">
+  <div class="pied-colonnes">
+    <div class="pied-fede"><a class="logo-pied" href="#" aria-label="Fédération des Chasseurs de la Mayenne, accueil"></a><p>Fédération départementale des chasseurs de la Mayenne. Association agréée au titre de la protection de l’environnement.</p></div>
+    <div class="pied-col"><span class="pied-tete">Nous trouver</span><span class="adresse"><strong>164 La Vigneule</strong><br>53240 Montflours</span><a class="tel" href="tel:+33243530932">02 43 53 09 32</a><span class="horaires">Accueil du lundi au jeudi&nbsp;:<br>8h30 à 12h30 et 13h30 à 17h30<br>Le vendredi&nbsp;:<br>8h30 à 12h30 et 13h45 à 17h30</span><a class="bouton-clair" href="#">Nous contacter</a></div>
+    <div class="pied-col"><span class="pied-tete">Raccourcis</span><span class="liens"><a href="#">Espace adhérent</a><a href="#">La boutique</a><a href="#">Lettre d’information</a></span><span class="pied-tete" style="margin-top:24px">Nous suivre</span><span class="reseaux" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  </div>
+  <div class="barre-legale"><span class="mentions"><span>© 2026 Fédération départementale des chasseurs de la Mayenne</span><span>Mentions légales · Confidentialité · Accessibilité · Plan du site</span></span><span>Création <a class="credit" href="https://www.deuxquatre.fr"><span class="trait">Agence Deux Quatre</span></a></span></div>
+</div></footer>
+
+<div class="essai" role="group" aria-label="Commandes du prototype">
+  <span>Tuiles</span>
+  <button type="button" data-t="mousse" aria-pressed="true">Vert mousse</button>
+  <button type="button" data-t="verre" aria-pressed="false">Verre</button>
+  <span class="essai-sep">Pour aller plus loin</span>
+  <button type="button" data-p="vignettes" aria-pressed="true">Vignettes</button>
+  <button type="button" data-p="grandes" aria-pressed="false">Grandes photos</button>
+  <button type="button" id="rejouer">Rejouer l’entrée</button>
+</div>
+
+<script>
+/* ---------------- contenu : leur retour du 26.11.2026, mot pour mot, typographie seule reprise ---------------- */
+const nb = ' ';
+const MENU = [
+  { cle:'demarches', titre:'Mes démarches', colonnes:[
+    [['En ligne', [
+      ['Valider mon permis','Renouvelez votre validation annuelle en quelques minutes.'],
+      ['Permis perdu, volé, abîmé','Demandez un duplicata.'],
+      ['Espace adhérent','Accéder à votre territoire.'],
+      ['Demander un plan de chasse','Procédure et documents.']]]],
+    [['Signaler et déclarer', [
+      ['Déclarer un dégât agricole','Parcelle touchée par du grand gibier.'],
+      ['Déclarer une collision','Collision ou observation routière.'],
+      ['Déclarer un dommage de prédation','Animal d’élevage blessé ou tué par un prédateur.'],
+      ['Déclarer mes prélèvements','Après chaque sortie, par espèce.']]]]
+    ], une:[['Validation 2026-2027','Ouverte depuis le 1<sup>er</sup>' + nb + 'juin, en ligne uniquement.','une-validation']] },
+  { cle:'chasser', titre:'Chasser en Mayenne', colonnes:[
+    [['Dates et réglementation', [
+      ['Dates de chasse','Le calendrier par espèce.'],
+      ['Réglementation','Les textes en vigueur dans le département.'],
+      ['Le SDGC','Le schéma départemental de gestion cynégétique.'],
+      ['Sécurité à la chasse','Règles, angles de tir, équipement.']]]],
+    [['Modes de chasse et régulation', [
+      ['Piégeage','Agrément, déclaration et relevés annuels.'],
+      ['ESOD','Espèces susceptibles d’occasionner des dégâts.'],
+      ['Vénerie sous terre','Cadre légal et pratique en Mayenne.'],
+      ['Appelants','Déclaration et conditions de détention.']]]]
+    ], une:[['Ouverture générale 2026','Toutes les dates par espèce et par mode.','actu-ouverture'],
+            ['Influenza aviaire','Biosécurité renforcée au 1<sup>er</sup>' + nb + 'octobre.','une-influenza']] },
+  { cle:'former', titre:'Se former', colonnes:[
+    [['Devenir chasseur', [
+      ['Permis de chasser','Inscription, théorie, pratique, examen.'],
+      ['Chasse accompagnée','Chasser dès 15' + nb + 'ans avec un parrain.']]]],
+    [['Formations complémentaires', [
+      ['Décennale de sécurité','Remise à niveau tous les dix ans.'],
+      ['Organisateur de chasse','Responsabilités et bonnes pratiques.'],
+      ['Chasser à l’arc','Formation obligatoire d’une journée.']]]],
+    [['Formations spécialisées', [
+      ['Piégeurs','Agrément piégeur en quatre modules.'],
+      ['Piégeage du sanglier','Formation au piégeage du sanglier.'],
+      ['Gardes particuliers','Formation et assermentation.'],
+      ['Hygiène alimentaire','Examen initial du gibier.']]]]
+    ], une:[['Décennale de sécurité','Les inscriptions de la saison sont ouvertes.','une-decennale']] },
+  { cle:'especes', titre:'Espèces et territoire', colonnes:[
+    [['Espèces', [
+      ['Le lièvre d’Europe','Suivi des populations et prélèvements.'],
+      ['Le chevreuil','Plan de chasse et attributions.'],
+      ['Le cerf','Gestion et comptages.'],
+      ['Le sanglier','Régulation et dégâts agricoles.'],
+      ['Le blaireau','Statut et vénerie sous terre.']]]],
+    [['Territoire', [
+      ['Les G.I.C','Groupements d’intérêt cynégétique.'],
+      ['Grands gibiers et dégâts','Suivi et prévention des dégâts.'],
+      ['Lieutenants de louveterie','Missions de régulation et d’intervention.'],
+      ['Gibier pour tous','Partager le gibier avec les habitants.']]]],
+    [['Sanitaire', [
+      ['Suivi sanitaire','SAGIR, PPA, influenza aviaire, Aujeszky.']]]]
+    ], une:[['Plan de chasse chevreuil','Les attributions 2026-2027 sont en ligne.','une-chevreuil']] },
+  { cle:'biodiversite', titre:'Biodiversité et éducation', colonnes:[
+    [['Biodiversité', [
+      ['Biodiversité et bocage','Haies, mares et continuités.'],
+      ['Éco-contribution','Agribiodiv et Ekosentia.'],
+      ['Territoire de faune sauvage','Labellisation et engagement.'],
+      ['ENS de la Vigneule','Espace naturel sensible du domaine fédéral.']]]],
+    [['Éducation', [
+      ['Éducation à la nature','Interventions en milieu scolaire.'],
+      ['J’aime la nature propre','La collecte annuelle des déchets.']]]]
+    ], une:[['J’aime la nature propre','La collecte annuelle des déchets.','plus-nature-propre-grand']] },
+  { cle:'federation', titre:'La fédération', colonnes:[
+    [['La fédération', [
+      ['Présentation','Missions, agrément, organisation et siège de La Vigneule.'],
+      ['Conseil d’administration','Composition et mandats.'],
+      ['Le personnel fédéral','Techniciens, agents de développement.'],
+      ['Assemblée générale','Convocation, rapports, votes.'],
+      ['Actes officiels','Délibérations, décisions et arrêtés publiés.']]]],
+    [['Infos pratiques', [
+      ['Agenda','Formations, réunions de secteur et assemblée générale.'],
+      ['Le Chasseur Mayennais','La revue de la fédération.'],
+      ['La boutique','Équipement et éditions de la fédération.'],
+      ['Nous contacter','Adresse, téléphone, horaires.']]]],
+    [['Partenaires', [
+      ['Associations','L’annuaire des associations du département.'],
+      ['Partenaires institutionnels','OFB, préfecture, collectivités.'],
+      ['Partenaires commerciaux','Armuriers, banques, concessions.']]]]
+    ], une:[['Le Chasseur Mayennais n°' + nb + '212','Le dernier numéro vient de paraître.','une-mag-212']] }
+];
+
+/* ---------------- construction ---------------- */
+const $ = id => document.getElementById(id);
+const nav = $('rubriques'), mega = $('mega'), voile = $('voile'), pont = $('pont');
+const panneaux = {}, ORDRE = {};
+let n = 0;
+MENU.forEach((m, i) => {
+  ORDRE[m.cle] = i;
+  const b = document.createElement('button');
+  b.className = 'rub'; b.type = 'button'; b.dataset.cle = m.cle;
+  b.setAttribute('aria-expanded', 'false');
+  b.setAttribute('aria-controls', 'panneau-' + m.cle);
+  b.innerHTML = '<span>' + m.titre + '</span><svg aria-hidden="true"><use href="#i-chevron"/></svg>';
+  nav.appendChild(b);
+
+  const p = document.createElement('div');
+  p.className = 'panneau'; p.id = 'panneau-' + m.cle; p.inert = true;
+  const cols = m.colonnes.map(col => '<div class="colonne">' + col.map(gr => {
+    const id = 'g' + (++n);
+    return '<div class="groupe"><p class="tete" id="' + id + '">' + gr[0] + '</p><ul aria-labelledby="' + id + '">' +
+      gr[1].map(it => '<li><a class="lien" href="#"><strong><span class="trait">' + it[0] + '</span></strong><span class="desc">' + it[1] + '</span></a></li>').join('') +
+      '</ul></div>';
+  }).join('') + '</div>').join('');
+  const etalee = m.une.length > 1 && m.colonnes.length + m.une.length <= 4;
+  const une = '<div class="une' + (etalee ? ' etalee' : '') + '"><p class="tete">À la une</p>' + m.une.map(a =>
+    '<a class="carte" href="#"><span class="vignette" aria-hidden="true">' + (a[2] ? '<img src="photos/' + a[2] + '.jpg" alt="">' : '◹') + '</span><span><strong><span class="trait">' + a[0] + '</span>' +
+    '</strong><span class="desc">' + a[1] + '</span><span class="lire">Lire l’article</span></span></a>').join('') + '</div>';
+  p.innerHTML = '<div class="container"><div class="grille">' + cols + une + '</div></div>';
+  mega.appendChild(p);
+  panneaux[m.cle] = p;
+});
+
+/* ---------------- ouverture et fermeture, reprises du prototype validé ---------------- */
+let courant = null, tOuv = 0, tFer = 0, tNettoyage = 0;
+const OUVERTURE = 120, FERMETURE = 180, DUREE = 340;
+const boutons = () => [...nav.querySelectorAll('.rub')];
+const hauteur = p => p.firstElementChild.getBoundingClientRect().height + 96;   // 48 haut + 48 bas
+
+function marquer(cle){ boutons().forEach(b => b.setAttribute('aria-expanded', String(b.dataset.cle === cle))); }
+
+function ouvrir(cle){
+  clearTimeout(tFer);
+  const p = panneaux[cle];
+  if (courant === cle){ mega.style.height = hauteur(p) + 'px'; return; }
+  const depuisFerme = !courant;
+  if (!depuisFerme){
+    const ancien = panneaux[courant];
+    const sens = ORDRE[cle] > ORDRE[courant] ? 1 : -1;
+    ancien.style.setProperty('--dxs', (-16 * sens) + 'px');
+    p.style.setProperty('--dx', (16 * sens) + 'px');
+    ancien.classList.remove('on'); ancien.classList.add('sortie'); ancien.inert = true;
+    setTimeout(() => ancien.classList.remove('sortie'), 260);
+  } else {
+    p.style.setProperty('--dx', '0px');
+    p.classList.add('entree');
+  }
+  void p.offsetWidth;
+  p.classList.remove('fermeture');
+  p.classList.add('on'); p.inert = false;
+  if (depuisFerme) setTimeout(() => p.classList.remove('entree'), 700);
+  mega.classList.remove('en-fermeture');
+  mega.style.height = hauteur(p) + 'px';
+  mega.classList.add('ouvert');
+  mega.setAttribute('aria-hidden', 'false');
+  voile.classList.add('on'); pont.classList.add('on');
+  courant = cle;
+  marquer(cle);
+}
+
+function fermer(){
+  clearTimeout(tOuv);
+  if (!courant) return;
+  const p = panneaux[courant];
+  p.classList.remove('on', 'entree', 'sortie');
+  p.classList.add('fermeture'); p.inert = true;
+  mega.classList.add('en-fermeture');
+  mega.style.height = '0px';
+  mega.classList.remove('ouvert');
+  mega.setAttribute('aria-hidden', 'true');
+  voile.classList.remove('on'); pont.classList.remove('on');
+  courant = null;
+  marquer(null);
+  clearTimeout(tNettoyage);
+  tNettoyage = setTimeout(() => { p.classList.remove('fermeture'); mega.classList.remove('en-fermeture'); }, DUREE * 1.1 + 40);
+}
+
+function programmerOuverture(cle){
+  clearTimeout(tFer); clearTimeout(tOuv);
+  if (courant) { ouvrir(cle); return; }
+  tOuv = setTimeout(() => ouvrir(cle), OUVERTURE);
+}
+function programmerFermeture(){ clearTimeout(tOuv); clearTimeout(tFer); tFer = setTimeout(fermer, FERMETURE); }
+
+const survol = matchMedia('(hover: hover)').matches;
+boutons().forEach(b => {
+  if (survol){
+    b.addEventListener('mouseenter', () => programmerOuverture(b.dataset.cle));
+    b.addEventListener('mouseleave', programmerFermeture);
+  }
+  b.addEventListener('click', () => { courant === b.dataset.cle ? fermer() : ouvrir(b.dataset.cle); });
+  b.addEventListener('keydown', e => {
+    if (e.key === 'Tab' && !e.shiftKey && courant === b.dataset.cle){
+      e.preventDefault(); panneaux[courant].querySelector('a').focus();
+    }
+  });
+});
+if (survol){
+  for (const zone of [mega, pont]){
+    zone.addEventListener('mouseenter', () => clearTimeout(tFer));
+    zone.addEventListener('mouseleave', programmerFermeture);
+  }
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && courant){
+    const b = boutons().find(x => x.dataset.cle === courant);
+    fermer(); if (b) b.focus();
+  }
+});
+voile.addEventListener('click', fermer);
+window.addEventListener('resize', () => { if (courant) mega.style.height = hauteur(panneaux[courant]) + 'px'; });
+let dernier = scrollY;
+addEventListener('scroll', () => { if (courant && Math.abs(scrollY - dernier) > 120) fermer(); if (!courant) dernier = scrollY; }, { passive:true });
+document.querySelector('.fermer').addEventListener('click', () => { $('alerte').hidden = true; });   // le bandeau libère sa place : les tuiles descendent au bas du hero
+
+/* ---------------- commande du prototype : tuiles vert mousse ou en verre, gardé dans l'adresse (#mousse, #verre) ---------------- */
+const hero = $('hero');
+/* entrée des accès : à chaque chargement dans le prototype, une fois par session en production */
+let tEntree = 0;
+function entree(){
+  [...hero.querySelectorAll('.groupe-acces li')].forEach((li, i) => li.style.setProperty('--i', i));
+  [...hero.querySelectorAll('.groupe-acces')].forEach((g, i) => g.style.setProperty('--g', i));
+  hero.classList.remove('entree'); void hero.offsetWidth; hero.classList.add('entree');
+  clearTimeout(tEntree); tEntree = setTimeout(() => hero.classList.remove('entree'), 3200);   // fin de l'entrée vers 3 s
+}
+function choisir(v){
+  hero.dataset.tuiles = v;
+  entree();
+  document.querySelectorAll('.essai button[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === v)));
+  adresse();
+}
+document.querySelectorAll('.essai button[data-t]').forEach(b => b.addEventListener('click', () => choisir(b.dataset.t)));
+$('rejouer').addEventListener('click', entree);
+/* Pour aller plus loin : vignettes de 200 ou grandes photos sur 4 colonnes (Marines, 02.12, pour voir) ; les grandes
+   photos sont des exports à 864 de large (photos/…-grand.jpg), les vignettes gardent leurs fichiers de 400 */
+const plusSec = document.querySelector('.sec.plus');
+function adresse(){
+  /* dans une page hébergée (iframe), replaceState peut être refusé : l'adresse ne suit plus, le reste continue */
+  try { history.replaceState(null, '', '#' + hero.dataset.tuiles + (plusSec.dataset.photos === 'grandes' ? '-grandes' : '')); } catch (e) {}
+}
+/* balayage des tuiles et des boutons : l'aplat entre par le côté d'où vient la souris et ressort par celui où elle part */
+document.querySelectorAll('.hero .acces, .bouton, .bouton-clair').forEach(a => {
+  const cote = e => { const r = a.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? '0%' : '100%'; };
+  a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') a.style.setProperty('--entree', cote(e)); });
+  a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') a.style.setProperty('--sortie', cote(e)); });
+});
+function photosPlus(v){
+  plusSec.dataset.photos = v;
+  plusSec.querySelectorAll('.ligne-plus img').forEach(img => {
+    const src = img.getAttribute('src').replace(/-grand\.jpg$/, '.jpg');
+    img.setAttribute('src', v === 'grandes' ? src.replace(/\.jpg$/, '-grand.jpg') : src);
+  });
+  document.querySelectorAll('.essai button[data-p]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === v)));
+  dispatchEvent(new Event('resize'));   // la pile des lignes se recalcule sur les nouvelles hauteurs
+  adresse();
+}
+document.querySelectorAll('.essai button[data-p]').forEach(b => b.addEventListener('click', () => photosPlus(b.dataset.p)));
+/* À la une en grande image : choix arrêté par Marines le 02.12, la commande est retirée ; l'agenda aimanté, d'abord
+   retenu, est remplacé le même jour par la date qui grossit au survol */
+mega.classList.add('une-grande');
+/* rang de service : le cartouche se pose sur le lien survolé, puis glisse d'un lien à l'autre */
+const services = document.querySelector('.services'), cartouche = services.querySelector('.survol');
+const liensService = [...services.querySelectorAll('a:not(.adherent)')];
+const adherent = services.querySelector('.adherent');   // il a son propre encadré : le cartouche s'efface en y arrivant
+let cartoucheVisible = false;
+function poserCartouche(a){
+  const r = a.getBoundingClientRect(), p = services.getBoundingClientRect();
+  if (!cartoucheVisible) cartouche.style.transition = 'none';   // première apparition : sur place, sans glisser
+  cartouche.style.setProperty('--x', (r.left - p.left - 24) + 'px');
+  cartouche.style.setProperty('--l', (r.width + 48) + 'px');
+  if (!cartoucheVisible){ void cartouche.offsetWidth; cartouche.style.transition = ''; services.classList.add('actif'); cartoucheVisible = true; }
+  liensService.forEach(x => x.classList.toggle('sous', x === a));
+}
+function retirerCartouche(){
+  cartoucheVisible = false; services.classList.remove('actif');
+  liensService.forEach(x => x.classList.remove('sous'));
+}
+if (survol){
+  liensService.forEach(a => a.addEventListener('mouseenter', () => poserCartouche(a)));
+  services.addEventListener('mouseleave', retirerCartouche);
+  adherent.addEventListener('mouseenter', retirerCartouche);
+}
+liensService.forEach(a => {
+  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) poserCartouche(a); });
+  a.addEventListener('blur', retirerCartouche);
+});
+/* 1C : au-delà de 40 de défilement, le rang de service se replie quand on descend ; il réapparaît dès qu'on remonte
+   (Marines, 02.12), où qu'on soit dans la page. 8 de tolérance pour qu'un défilement hésitant ne le fasse pas battre */
+const entete = $('entete');
+let repere = scrollY;
+const compacter = () => {
+  const y = scrollY;
+  if (y <= 40) { entete.classList.remove('compact'); repere = y; }
+  else if (y > repere + 8) { entete.classList.add('compact'); repere = y; }
+  else if (y < repere - 8) { entete.classList.remove('compact'); repere = y; }
+};
+addEventListener('scroll', compacter, {passive: true});
+entete.classList.toggle('compact', scrollY > 40);
+/* pied de page : le logo de l'en-tête, en blanc */
+document.querySelector('.logo-pied').innerHTML = document.querySelector('header .logo').innerHTML;
+/* Apparitions au défilement, corrigées par Marines le 30.11 : actualités et agenda apparaissent quand un
+   cinquième de la section est à l'écran ; dans le prototype, elles se rejouent si la section sort de l'écran
+   puis revient, en production une fois. Deuxième passe du 30.11 : la frise de l'agenda se trace, et la liste de
+   Pour aller plus loin arrive empilée puis se désempile (voir les règles CSS) */
+if (document.documentElement.classList.contains('anime') && 'IntersectionObserver' in window) {
+  document.querySelectorAll('.actus .carte-actu').forEach((c, i) => c.style.setProperty('--d', (120 + i * 80) + 'ms'));
+  const apparitions = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && e.intersectionRatio >= .2) e.target.classList.add('vue');
+    else if (!e.isIntersecting) e.target.classList.remove('vue');
+  }), {threshold: [0, .2]});
+  document.querySelectorAll('.actus, .agenda').forEach(s => apparitions.observe(s));
+  // agenda : chaque rendez-vous apparaît quand le trait atteint son point, le délai suit la courbe du trait
+  const frise = document.querySelector('.frise'), trait = frise.querySelector('.frise-trait');
+  const courbe = [.5, 0, .25, 1], duree = 900, depart = 150;
+  const bez = (s, a, b) => 3 * (1 - s) * (1 - s) * s * a + 3 * (1 - s) * s * s * b + s * s * s;
+  const instant = f => { let lo = 0, hi = 1; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (bez(m, courbe[1], courbe[3]) < f) lo = m; else hi = m; } return bez(lo, courbe[0], courbe[2]); };
+  const delais = () => frise.querySelectorAll('.rdvs li').forEach(li => {
+    const f = (li.getBoundingClientRect().left + 6 - trait.getBoundingClientRect().left) / trait.offsetWidth;
+    li.style.setProperty('--d', Math.round(depart + duree * instant(Math.max(0, Math.min(1, f)))) + 'ms');
+  });
+  delais(); addEventListener('resize', delais);
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.intersectionRatio >= .6) frise.classList.add('trace');
+    else if (!e.isIntersecting) frise.classList.remove('trace');
+  }), {threshold: [0, .6]}).observe(frise);
+  // Pour aller plus loin : chaque ligne posée sous la première, bas contre bas, 10 plus bas et 3 % plus petite par rang
+  const liste = document.querySelector('.plus-liste'), lignes = [...liste.children];
+  const empiler = () => lignes.forEach((li, i) => {
+    li.style.zIndex = lignes.length - i;
+    li.style.setProperty('--d', (i * 110) + 'ms');
+    li.style.setProperty('--dr', ((lignes.length - 1 - i) * 90) + 'ms');
+    if (!i) return;
+    const ecart = lignes[0].offsetHeight + 10 * i - (li.offsetTop - lignes[0].offsetTop) - li.offsetHeight;
+    li.style.setProperty('--pile', `translateY(${ecart}px) scale(${1 - .03 * i})`);
+  });
+  empiler(); addEventListener('resize', empiler);
+  requestAnimationFrame(() => requestAnimationFrame(() => liste.classList.add('pret')));
+  let enAttente = false;
+  const suivre = () => {
+    enAttente = false;
+    const r = liste.getBoundingClientRect();
+    if (r.top < innerHeight * .7 && r.bottom > 0) liste.classList.add('deplie');
+    else if (r.top > innerHeight * .8) liste.classList.remove('deplie');
+  };
+  addEventListener('scroll', () => { if (!enAttente) { enAttente = true; requestAnimationFrame(suivre); } }, {passive: true});
+  suivre();
+}
+/* 6A : les chiffres comptent jusqu'à leur valeur quand la moitié de l'encart est à l'écran, une fois */
+const nbs = [...document.querySelectorAll('.chiffre .nb')];
+if (nbs.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const ecrire = (n, v) => { n.textContent = v.toFixed(+n.dataset.decimales).replace('.', ','); };
+  nbs.forEach(n => ecrire(n, 0));
+  const obs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    obs.disconnect();
+    const t0 = performance.now();
+    const pas = tps => { const x = Math.min(1, (tps - t0) / 900), k = 1 - Math.pow(1 - x, 3); nbs.forEach(n => ecrire(n, +n.dataset.cible * k)); if (x < 1) requestAnimationFrame(pas); };
+    requestAnimationFrame(pas);
+  }), {threshold: .5});
+  obs.observe(document.querySelector('.encart'));
+}
+const variantes = ['mousse', 'verre'], h = location.hash.slice(1).split('-');
+photosPlus(h.includes('grandes') ? 'grandes' : 'vignettes');
+choisir(variantes.includes(h[0]) ? h[0] : 'mousse');
+</script>
+</body>
+</html>
