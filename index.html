@@ -472,6 +472,23 @@
   .rub::before{background:var(--mousse)}
   /* cartouche de survol du rang 1 : tilleul, le texte reste vert profond (10,1:1) */
   .survol{background:var(--tilleul)}
+  /* rubriques, d'après la vidéo de Marines du 11.12 (« passer de case en case ») : un seul cartouche crème glisse d'une
+     rubrique à l'autre, au survol, au focus clavier et sur la rubrique ouverte ; sous lui le texte passe en vert profond,
+     au pixel près, y compris à mi-course (un calque inversé, découpé à la forme du cartouche). Il remplace le fond vert
+     mousse qui s'allumait sur place. 320 ms à la courbe du menu, comme le cartouche du rang 1 ; apparition sur place en
+     160 ms. Crème et non tilleul : il prolonge le panneau crème qui s'ouvre dessous. Vert profond sur crème : 13,2:1 */
+  nav.rubriques{position:relative}
+  .rub::before{display:none}
+  .calque-rub{position:absolute;inset:0;pointer-events:none;background:var(--creme);color:var(--profond);
+    clip-path:inset(0 calc(100% - var(--x, 0px) - var(--l, 0px)) 0 var(--x, 0px) round var(--rayon-petit));
+    opacity:0;transition:clip-path 320ms var(--courbe), opacity 160ms linear}
+  .calque-rub.on{opacity:1}
+  .calque-rub.sur-place{transition:opacity 160ms linear}
+  .calque-rub > span{position:absolute;display:inline-flex;align-items:center;gap:8px;padding:10px 12px;
+    font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
+  .calque-rub svg{width:10px;height:10px;transition:transform var(--duree) var(--courbe)}
+  .calque-rub .ouverte svg{transform:rotate(180deg)}
+  @media (prefers-reduced-motion: reduce){ .calque-rub,.calque-rub svg{transition:none !important} }
   /* méga-menu : panneau crème, texte vert profond, en-têtes de groupe et descriptions en brun bois, survols tilleul */
   .mega{background:var(--creme);color:var(--texte)}
   /* focus 3B inversé sur les fonds sombres : crème au bord, vert profond collé */
@@ -612,6 +629,40 @@
   @media (hover:hover){ .agenda .frise .rdvs .rdv:hover .date{scale:1.2} }
   @media (prefers-reduced-motion: reduce){ .agenda .frise .rdvs .rdv .date{transition:none} }
   .agenda .bouton:active{background:var(--tilleul)}
+  /* agenda A, retenu par Marines le 11.12 (« jalons à l'échelle du temps », Figma 770:42) : la ligne mesure le temps,
+     du 1er octobre au 30 novembre ; chaque rendez-vous est un anneau à sa vraie date, son texte au-dessus et au-dessous
+     en alternance, relié par un pointillé ; lundis et débuts de mois marqués. --t est la place de la date entre le début
+     et la fin de la frise (0 à 1), ici posée à la main, en production calculée depuis les dates de l'agenda. Le texte
+     garde 280 de large, réduit si la date tombe trop près du bord droit (à 1280). Entrée inchangée : le trait se trace et
+     chaque rendez-vous apparaît à son passage, en montant au-dessus du trait, en descendant dessous ; graduations
+     comprises. Au survol et au focus, l'anneau passe de 14 à 20 et la date grossit de 20 % */
+  .frise.echelle{height:306px}
+  .frise.echelle .frise-trait{position:absolute;left:7px;right:7px;top:152px;margin:0}
+  .graduations{position:absolute;inset:0}
+  .graduations > *{position:absolute;left:calc(7px + var(--t) * (100% - 14px))}
+  .graduations .lundi{top:154px;width:1px;height:6px;background:rgb(244 239 227 / .6)}
+  .graduations .debut{top:137px;width:1px;height:16px;background:var(--creme)}
+  .graduations .nom-mois{top:129px;margin-left:6px;font-size:14px;line-height:20px;font-weight:500;color:var(--creme);white-space:nowrap}
+  .rdvs.temps{display:block;position:absolute;inset:0;margin:0}
+  .rdvs.temps li{position:absolute;top:0;left:calc(var(--t) * (100% - 14px));width:280px;max-width:calc(100% - var(--t) * (100% - 14px))}
+  .rdvs.temps li.dessous{top:146px}
+  .rdvs.temps .rdv{padding-top:0;height:160px}
+  .rdvs.temps .dessous .rdv{padding-top:47px}
+  .rdvs.temps .rdv::before{display:none}
+  .rdvs.temps .anneau{position:absolute;left:0;top:146px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;
+    border:2px solid var(--creme);background:var(--mousse)}
+  .agenda .frise .rdvs.temps .rdv .anneau{transition:transform 520ms var(--courbe) var(--d, 0ms),scale 200ms var(--courbe)}
+  .rdvs.temps .dessous .anneau{top:0}
+  .rdvs.temps .rappel{position:absolute;left:7px;top:121px;width:1px;height:23px;
+    background:repeating-linear-gradient(to bottom,var(--creme) 0 2px,transparent 2px 4px)}
+  .rdvs.temps .dessous .rappel{top:16px}
+  .agenda .frise .rdvs.temps .rdv:focus-visible .anneau{scale:1.43}
+  @media (hover:hover){ .agenda .frise .rdvs.temps .rdv:hover .anneau{scale:1.43} }
+  .anime .rdvs.temps .dessous .rdv > *{transform:translateY(-10px)}
+  .anime .frise.trace .rdvs.temps .dessous .rdv > *{transform:none}
+  .anime .graduations > *{opacity:0}
+  .anime .frise.trace .graduations > *{opacity:1;transition:opacity 360ms linear var(--d, 0ms)}
+  @media (prefers-reduced-motion: reduce){ .agenda .frise .rdvs.temps .rdv .anneau{transition:none} }
 
   /* Pour aller plus loin sur vert nuit : titres en crème, descriptions en tilleul, filets en vert mousse */
   .plus h2{color:var(--creme)}
@@ -1018,12 +1069,13 @@
   </div></section>
   <section class="sec agenda" aria-labelledby="titre-agenda"><div class="container">
     <div class="tete-sec"><h2 id="titre-agenda">Agenda</h2><a class="bouton" href="#">Tout l’agenda</a></div>
-    <div class="frise"><div class="frise-trait" aria-hidden="true"></div>
-      <ul class="rdvs">
-        <li><a class="rdv" href="#"><span class="date"><span class="jour">14</span><span class="mois">octobre</span></span><strong><span class="trait">Formation à la&nbsp;sécurité</span></strong><span class="lieu">Lieu à préciser</span></a></li>
-        <li><a class="rdv" href="#"><span class="date"><span class="jour">21</span><span class="mois">octobre</span></span><strong><span class="trait">Réunion de secteur</span></strong><span class="lieu">Lieu à préciser</span></a></li>
-        <li><a class="rdv" href="#"><span class="date"><span class="jour">05</span><span class="mois">novembre</span></span><strong><span class="trait">Examen du permis de chasser</span></strong><span class="lieu">Lieu à préciser</span></a></li>
-        <li><a class="rdv" href="#"><span class="date"><span class="jour">18</span><span class="mois">novembre</span></span><strong><span class="trait">Assemblée générale</span></strong><span class="lieu">Lieu à préciser</span></a></li>
+    <div class="frise echelle"><div class="frise-trait" aria-hidden="true"></div>
+      <div class="graduations" aria-hidden="true"><span class="debut" style="--t:0"></span><span class="nom-mois" style="--t:0">octobre</span><span class="debut" style="--t:0.51667"></span><span class="nom-mois" style="--t:0.51667">novembre</span><span class="lundi" style="--t:0.06667"></span><span class="lundi" style="--t:0.18333"></span><span class="lundi" style="--t:0.30000"></span><span class="lundi" style="--t:0.41667"></span><span class="lundi" style="--t:0.53333"></span><span class="lundi" style="--t:0.65000"></span><span class="lundi" style="--t:0.76667"></span><span class="lundi" style="--t:0.88333"></span><span class="lundi" style="--t:1.00000"></span></div>
+      <ul class="rdvs temps">
+        <li class="dessus" style="--t:0.21667"><a class="rdv" href="#"><span class="date"><span class="jour">14</span><span class="mois">octobre</span></span><strong><span class="trait">Formation à la&nbsp;sécurité</span></strong><span class="lieu">Lieu à préciser</span><span class="rappel" aria-hidden="true"></span><span class="anneau" aria-hidden="true"></span></a></li>
+        <li class="dessous" style="--t:0.33333"><a class="rdv" href="#"><span class="date"><span class="jour">21</span><span class="mois">octobre</span></span><strong><span class="trait">Réunion de secteur</span></strong><span class="lieu">Lieu à préciser</span><span class="rappel" aria-hidden="true"></span><span class="anneau" aria-hidden="true"></span></a></li>
+        <li class="dessus" style="--t:0.58333"><a class="rdv" href="#"><span class="date"><span class="jour">05</span><span class="mois">novembre</span></span><strong><span class="trait">Examen du permis de chasser</span></strong><span class="lieu">Lieu à préciser</span><span class="rappel" aria-hidden="true"></span><span class="anneau" aria-hidden="true"></span></a></li>
+        <li class="dessous" style="--t:0.80000"><a class="rdv" href="#"><span class="date"><span class="jour">18</span><span class="mois">novembre</span></span><strong><span class="trait">Assemblée générale</span></strong><span class="lieu">Lieu à préciser</span><span class="rappel" aria-hidden="true"></span><span class="anneau" aria-hidden="true"></span></a></li>
       </ul></div>
   </div></section>
   <section class="sec plus" data-photos="vignettes" aria-labelledby="titre-plus"><div class="container">
@@ -1347,6 +1399,42 @@ liensService.forEach(a => {
   a.addEventListener('focus', () => { if (a.matches(':focus-visible')) poserCartouche(a); });
   a.addEventListener('blur', retirerCartouche);
 });
+/* rubriques : le cartouche crème qui passe de case en case (vidéo de Marines, 11.12). Un calque de copies des
+   rubriques, en vert profond sur crème, est posé sur la barre et découpé à la forme du cartouche : là où il passe, le
+   texte s'inverse. Il suit la souris, sinon le focus clavier, sinon la rubrique ouverte ; au toucher, la rubrique ouverte */
+const calque = document.createElement('div');
+calque.className = 'calque-rub'; calque.setAttribute('aria-hidden', 'true');
+const copies = boutons().map(b => { const c = document.createElement('span'); c.innerHTML = b.innerHTML; calque.appendChild(c); return c; });
+nav.appendChild(calque);
+// positions au dixième de pixel (offsetLeft arrondit, et les lettres doublées se décaleraient de 0,3)
+const boite = b => { const r = b.getBoundingClientRect(), n = nav.getBoundingClientRect(); return { x: r.left - n.left, y: r.top - n.top, l: r.width, h: r.height }; };
+function calerCopies(){
+  boutons().forEach((b, i) => { const k = boite(b); Object.assign(copies[i].style, { left: k.x + 'px', top: k.y + 'px', width: k.l + 'px', height: k.h + 'px' }); });
+}
+let sousSouris = null;
+function placerCalque(){
+  const ouverte = boutons().find(b => b.getAttribute('aria-expanded') === 'true');
+  const auClavier = boutons().find(b => b.matches(':focus-visible'));
+  boutons().forEach((b, i) => copies[i].classList.toggle('ouverte', b === ouverte));
+  const b = sousSouris || auClavier || ouverte;
+  if (!b){ calque.classList.remove('on'); return; }
+  const premier = !calque.classList.contains('on');   // première apparition : sur place, sans glisser
+  if (premier) calque.classList.add('sur-place');
+  const k = boite(b);
+  calque.style.setProperty('--x', k.x + 'px');
+  calque.style.setProperty('--l', k.l + 'px');
+  if (premier){ void calque.offsetWidth; calque.classList.remove('sur-place'); calque.classList.add('on'); }
+}
+if (survol){
+  boutons().forEach(b => b.addEventListener('mouseenter', () => { sousSouris = b; placerCalque(); }));
+  nav.addEventListener('mouseleave', () => { sousSouris = null; placerCalque(); });
+}
+nav.addEventListener('focusin', placerCalque);
+nav.addEventListener('focusout', () => requestAnimationFrame(placerCalque));
+new MutationObserver(placerCalque).observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-expanded'] });
+calerCopies();
+addEventListener('resize', () => { calerCopies(); placerCalque(); });
+document.fonts.ready.then(() => { calerCopies(); placerCalque(); });
 /* 1C : au-delà de 40 de défilement, le rang de service se replie quand on descend ; il réapparaît dès qu'on remonte
    (Marines, 02.12), où qu'on soit dans la page. 8 de tolérance pour qu'un défilement hésitant ne le fasse pas battre */
 const entete = $('entete');
@@ -1377,8 +1465,9 @@ if (document.documentElement.classList.contains('anime') && 'IntersectionObserve
   const courbe = [.5, 0, .25, 1], duree = 900, depart = 150;
   const bez = (s, a, b) => 3 * (1 - s) * (1 - s) * s * a + 3 * (1 - s) * s * s * b + s * s * s;
   const instant = f => { let lo = 0, hi = 1; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (bez(m, courbe[1], courbe[3]) < f) lo = m; else hi = m; } return bez(lo, courbe[0], courbe[2]); };
-  const delais = () => frise.querySelectorAll('.rdvs li').forEach(li => {
-    const f = (li.getBoundingClientRect().left + 6 - trait.getBoundingClientRect().left) / trait.offsetWidth;
+  // agenda A (11.12) : les graduations aussi apparaissent au passage du trait ; le centre de l'anneau est à 7 du bord
+  const delais = () => frise.querySelectorAll('.rdvs li, .graduations > *').forEach(li => {
+    const f = (li.getBoundingClientRect().left + (li.tagName === 'LI' ? 7 : 0) - trait.getBoundingClientRect().left) / trait.offsetWidth;
     li.style.setProperty('--d', Math.round(depart + duree * instant(Math.max(0, Math.min(1, f)))) + 'ms');
   });
   delais(); addEventListener('resize', delais);
